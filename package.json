@@ -1,0 +1,9 @@
+{
+  "name": "nyayalens-render",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix web ci --include=dev --no-audit --no-fund && npm --prefix web run build:render",
+    "prestart": "node scripts/prepare-demo.cjs",
+    "start": "python scripts/render_demo.py"
+  }
+}

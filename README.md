@@ -14,6 +14,10 @@ For manual static site setup, use root directory `web`, Node 24, build command `
 
 A model can make identical decisions for two applicants while violating a scoring rule for both. A model that declines everyone can even achieve zero decision flips. NyayaLens checks agreement alongside correctness and sends questionable pairs to human review.
 
+### Existing Render Python Web Service
+
+Leave the root directory empty. Set the build command to `pip install -r requirements.txt && npm run build` and the start command to `npm start`. Use Node 24. The root launcher serves the replay build on Render's `PORT`. If the build command only installed Python dependencies, the launcher builds the demo on startup. Building during deployment avoids that delay. This service does not expose FastAPI or Ollama.
+
 ## Windows setup
 
 Extract the complete project. Install Python 3.10 or newer from [Python for Windows](https://www.python.org/downloads/windows/) with Python on PATH. The pilot uses the standard library and a modern browser. No pip packages are required. For the optional dashboard tests install [Node.js LTS](https://nodejs.org/) with its built-in test runner. No npm install is needed.
