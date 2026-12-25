@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { useQueries } from "@tanstack/react-query";
 import { z } from "zod";
 import { ArrowRight, MonitorCheck } from "lucide-react";
-import { useRead, get, endpoint } from "../api/client";
+import { staticDemo, useRead, get, endpoint } from "../api/client";
 import {
   models,
   progress,
@@ -367,6 +367,11 @@ export function NewAudit() {
         >
           {step === 1 && (
             <>
+              {staticDemo && (
+                <p>
+                  Preview a simulation here. Live models require the local app.
+                </p>
+              )}
               {q.isLoading && <Loading />}
               {(q.isError ||
                 (q.isSuccess && !q.data.some((m) => m.available))) && (
@@ -550,17 +555,24 @@ export function Settings() {
       />
       <div className="preferences">
         <Panel title="Service status" side={<MonitorCheck />}>
-          <Stats
-            rows={[
-              ["Backend", health ? "Connected" : "Unavailable"],
-              ["Address", endpoint],
-              ["API version", health?.version],
-              ["Database", health?.database ? "Available" : "Unavailable"],
-              ["Schema", health?.schema_version],
-              ["Worker", health?.worker],
-              ["Ollama", health?.ollama ? "Connected" : "Unavailable"],
-            ]}
-          />
+          {staticDemo ? (
+            <p>
+              Hosted demo with bundled evidence. Live services are available in
+              the local app.
+            </p>
+          ) : (
+            <Stats
+              rows={[
+                ["Backend", health ? "Connected" : "Unavailable"],
+                ["Address", endpoint],
+                ["API version", health?.version],
+                ["Database", health?.database ? "Available" : "Unavailable"],
+                ["Schema", health?.schema_version],
+                ["Worker", health?.worker],
+                ["Ollama", health?.ollama ? "Connected" : "Unavailable"],
+              ]}
+            />
+          )}
         </Panel>
         <Panel title="Interface">
           <button disabled={!data} onClick={tour}>
@@ -588,7 +600,7 @@ export function Settings() {
               value={src}
               onChange={(e) => source(e.target.value as typeof src)}
             >
-              <option value="api">Local API</option>
+              {!staticDemo && <option value="api">Local API</option>}
               <option value="replay">Offline replay</option>
               <option value="fixture">Simulation fixture</option>
             </select>

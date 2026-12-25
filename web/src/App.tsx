@@ -25,7 +25,7 @@ import {
   Database,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useAudit, useRead, useRuns } from "./api/client";
+import { staticDemo, useAudit, useRead, useRuns } from "./api/client";
 import { feature, health, origin, short, type Source } from "./api/contracts";
 import { Context, Dialog, Empty, Loading, human } from "./ui/shared";
 import { groups, Nav } from "./ui/Nav";
@@ -59,7 +59,7 @@ export default function App() {
   const src: Source =
     params.get("source") === "fixture"
       ? "fixture"
-      : params.get("source") === "replay"
+      : staticDemo || params.get("source") === "replay"
         ? "replay"
         : "api";
   const system = useRead("/health", health, true, 20000);
@@ -339,11 +339,13 @@ export default function App() {
                         system.isError ? "off" : system.data ? "on" : ""
                       }
                     />
-                    {system.isError
-                      ? "API offline"
-                      : system.data
-                        ? "API connected"
-                        : "Connecting"}
+                    {staticDemo
+                      ? "Read-only demo"
+                      : system.isError
+                        ? "API offline"
+                        : system.data
+                          ? "API connected"
+                          : "Connecting"}
                   </span>
                   <select
                     title={id}
@@ -352,7 +354,7 @@ export default function App() {
                     value={src === "api" ? id : src}
                     onChange={(e) => pick(e.target.value)}
                   >
-                    {src !== "api" && (
+                    {!staticDemo && src !== "api" && (
                       <option value="api">Return to API</option>
                     )}
                     {src === "api" && !id && (

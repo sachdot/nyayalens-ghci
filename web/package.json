@@ -7,6 +7,7 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
+    "build:render": "npm run build -- --mode render",
     "lint": "eslint src tests",
     "test": "vitest run",
     "browser": "playwright test"

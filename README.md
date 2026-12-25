@@ -2,6 +2,14 @@
 
 NyayaLens is a local evaluation pilot for synthetic applicant decisions, privacy labels and factual answers. It requires no paid API or cloud inference.
 
+## Publish the read-only demo on Render
+
+In [Render](https://dashboard.render.com/), choose **New > Blueprint**, connect this repository on `main`, and apply the root [render.yaml](render.yaml). Open the generated URL and refresh `/dashboard` to check routing. The site starts with measured pilot replay. Use the audit selector to switch to the synthetic simulation.
+
+The static site publishes only the built web app, including its two public evidence fixtures. It does not run FastAPI, SQLite or Ollama. Live audits, model discovery and backend downloads require the local installation. Keep private evidence out of the fixtures.
+
+For manual static site setup, use root directory `web`, Node 24, build command `npm ci --include=dev && npm run build:render`, publish directory `dist`, and a rewrite from `/*` to `/index.html`. For a local preview, run `npm run build:render` followed by `npx vite preview` from `web` after installing dependencies.
+
 ## Problem and approach
 
 A model can make identical decisions for two applicants while violating a scoring rule for both. A model that declines everyone can even achieve zero decision flips. NyayaLens checks agreement alongside correctness and sends questionable pairs to human review.

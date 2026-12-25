@@ -1,3 +1,4 @@
+import { staticDemo } from "../api/client";
 import { useState, useEffect, type ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
@@ -129,15 +130,30 @@ export function Nav({
       )}
       <div
         className="system"
-        title={health?.ollama ? "Ollama online" : "Ollama unavailable"}
+        title={
+          staticDemo
+            ? "Hosted demo"
+            : health?.ollama
+              ? "Ollama online"
+              : "Ollama unavailable"
+        }
       >
         <Cpu />
         <div>
           <strong>
-            {health?.ollama ? "Ollama online" : "Ollama unavailable"}
+            {staticDemo
+              ? "Hosted demo"
+              : health?.ollama
+                ? "Ollama online"
+                : "Ollama unavailable"}
           </strong>
           <small>
-            {health ? "API v" + health.version : "API disconnected"} · Read only
+            {staticDemo
+              ? "Bundled evidence"
+              : health
+                ? "API v" + health.version
+                : "API disconnected"}{" "}
+            · Read only
           </small>
         </div>
       </div>

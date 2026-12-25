@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { useQuery } from "@tanstack/react-query";
 import * as C from "./contracts";
+export const staticDemo = import.meta.env.MODE === "render";
 const base = new URL(
   import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000",
 );
@@ -13,6 +14,7 @@ if (
   throw Error("Only local HTTP backends are supported.");
 export const endpoint = base.origin + "/api/v1";
 export async function read(path: string, signal?: AbortSignal) {
+  if (staticDemo) throw Error("Local API unavailable in the hosted demo.");
   const r = await fetch(endpoint + path, {
     method: "GET",
     credentials: "omit",
@@ -47,14 +49,14 @@ export function useRead<T>(
   return useQuery({
     queryKey: [path],
     queryFn: ({ signal }) => get(path, schema, signal),
-    enabled,
+    enabled: enabled && !staticDemo,
     refetchInterval: interval,
   });
 }
 export function useRuns(enabled: boolean) {
   return useQuery({
     queryKey: ["history"],
-    enabled,
+    enabled: enabled && !staticDemo,
     refetchInterval: 15000,
     queryFn: async ({ signal }) => {
       const runs: C.Run[] = [];
