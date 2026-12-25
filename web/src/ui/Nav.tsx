@@ -1,0 +1,179 @@
+import { useState, useEffect, type ReactNode } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import {
+  ChevronDown,
+  LayoutDashboard,
+  SquarePlus,
+  Activity,
+  History,
+  UsersRound,
+  ScanSearch,
+  Scale,
+  Languages,
+  ShieldCheck,
+  Wrench,
+  Columns2,
+  Files,
+  BookOpen,
+  Settings,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Cpu,
+  type LucideIcon,
+} from "lucide-react";
+import { useWorkspace } from "./shared";
+export const groups: [string, [string, string, LucideIcon][]][] = [
+  [
+    "Workspace",
+    [
+      ["dashboard", "Overview", LayoutDashboard],
+      ["audits/new", "New Audit", SquarePlus],
+      ["monitor", "Live Monitor", Activity],
+      ["history", "Audit History", History],
+    ],
+  ],
+  [
+    "Investigate",
+    [
+      ["twins", "Twin Explorer", UsersRound],
+      ["failures", "Failure Explorer", ScanSearch],
+      ["fairness", "Fairness Lab", Scale],
+      ["languages", "Language Lab", Languages],
+      ["reliability", "Reliability Lab", ShieldCheck],
+    ],
+  ],
+  [
+    "Improve",
+    [
+      ["mitigation", "Mitigation Lab", Wrench],
+      ["comparison", "Model Arena", Columns2],
+    ],
+  ],
+  [
+    "Evidence",
+    [
+      ["reports", "Reports", Files],
+      ["methodology", "Methodology", BookOpen],
+    ],
+  ],
+  ["System", [["settings", "Settings", Settings]]],
+];
+export function Nav({
+  mobile = false,
+  close,
+}: {
+  mobile?: boolean;
+  close?: () => void;
+}) {
+  const [tooltip, setTooltip] = useState<{ name: string; y: number }>();
+  function show(el: HTMLElement, title: string) {
+    if (!mobile && el.closest("aside")!.clientWidth < 100)
+      setTooltip({ name: title, y: el.getBoundingClientRect().top });
+  }
+  const { url, compact, preference, health } = useWorkspace();
+  const { pathname } = useLocation();
+  return (
+    <aside>
+      {!mobile && (
+        <div className="brand">
+          <img src="/favicon.svg" alt="" />
+          <b>NyayaLens</b>
+          <button
+            className="quiet"
+            aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={() => preference("compact", !compact)}
+          >
+            {compact ? <PanelLeftOpen /> : <PanelLeftClose />}
+          </button>
+        </div>
+      )}
+      <nav aria-label="Main navigation" onScroll={() => setTooltip(undefined)}>
+        {groups.map(([group, links]) => (
+          <Group
+            key={group}
+            name={group}
+            active={links.some(
+              ([k]) =>
+                pathname.startsWith("/" + k) ||
+                (k === "twins" && pathname.startsWith("/investigation")),
+            )}
+          >
+            {links.map(([path, title, Icon]) => (
+              <NavLink
+                key={path}
+                to={url("/" + path)}
+                onClick={close}
+                onFocus={(e) => show(e.currentTarget, title)}
+                onBlur={() => setTooltip(undefined)}
+                onMouseEnter={(e) => show(e.currentTarget, title)}
+                onMouseLeave={() => setTooltip(undefined)}
+                aria-label={title}
+                className={({ isActive }) =>
+                  isActive ||
+                  (path === "twins" && pathname.startsWith("/investigation"))
+                    ? "active"
+                    : ""
+                }
+              >
+                <Icon />
+                <span>{title}</span>
+              </NavLink>
+            ))}
+          </Group>
+        ))}
+      </nav>
+      {tooltip && (
+        <div role="tooltip" className="sideTip" style={{ top: tooltip.y }}>
+          {tooltip.name}
+        </div>
+      )}
+      <div
+        className="system"
+        title={health?.ollama ? "Ollama online" : "Ollama unavailable"}
+      >
+        <Cpu />
+        <div>
+          <strong>
+            {health?.ollama ? "Ollama online" : "Ollama unavailable"}
+          </strong>
+          <small>
+            {health ? "API v" + health.version : "API disconnected"} · Read only
+          </small>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+function Group({
+  name,
+  active,
+  children,
+}: {
+  name: string;
+  active: boolean;
+  children: ReactNode;
+}) {
+  const key = "nav." + name;
+  const [fold, set] = useState(!active && localStorage[key] === "true");
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (active) set(false);
+  }, [active, pathname]);
+  return (
+    <div className={fold ? "folded" : ""}>
+      <button
+        className="eyebrow navSection"
+        aria-expanded={!fold}
+        onClick={() => {
+          localStorage[key] = String(!fold);
+          set(!fold);
+        }}
+      >
+        {name}
+        <ChevronDown />
+      </button>
+      {children}
+    </div>
+  );
+}

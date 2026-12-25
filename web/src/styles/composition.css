@@ -1,0 +1,265 @@
+﻿/* A register of measurements and an adjacent case narrative. */
+.reviewSpread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: clamp(24px, 4vw, 72px);
+  align-items: start;
+}
+.measurements,
+.reviewSpread > .featured {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.measurements > h2,
+.reviewSpread .featured > .line:first-child {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  border-bottom: 1px solid var(--ink);
+  padding: 0 0 6px;
+}
+.measurements li {
+  display: grid;
+  position: relative;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  align-items: center;
+  padding-block: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.measurements li:hover,
+.measurements li:focus-within {
+  background: var(--lift);
+}
+.measurements li > svg {
+  grid-area: 1 / 1 / 3;
+}
+.measurements h3 {
+  grid-area: 1 / 2;
+}
+.measurements small {
+  grid-area: 2 / 2;
+}
+.measurements li > strong {
+  grid-area: 1 / 3 / 3;
+  font: 470 clamp(29px, 2.45vw, 38px)/1.2 var(--display);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.025em;
+}
+.measurements .explain {
+  grid-area: 1 / 4 / 3;
+  position: relative;
+}
+.measurements .metricLink:focus-visible {
+  outline: none;
+}
+.reviewSpread .featured {
+  gap: 12px;
+}
+.reviewSpread .duo > div {
+  padding-block: 4px;
+}
+.reviewSpread .duo > div:first-child {
+  padding-left: 0;
+}
+.reviewSpread .duo > i {
+  border: none;
+}
+.reviewSpread + .performance,
+.stack > .panel + .panel {
+  padding-top: 20px;
+  border-top: 1px solid var(--ink);
+}
+.reviewSpread + .performance {
+  gap: 10px;
+}
+.reviewSpread + .performance .barRow {
+  padding-block: 5px;
+}
+
+/* The current page is indexed in the margin. */
+.shell nav a.active,
+.shell nav a.active:hover {
+  background: none;
+  color: var(--ink);
+}
+.shell nav a.active:before {
+  left: -10px;
+  width: 4px;
+  height: 75%;
+  background: var(--press);
+}
+.shell nav a.active svg {
+  color: var(--coral);
+}
+.shell nav a.active span {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.shell nav button.navSection {
+  border-top: 0;
+  margin-top: 6px;
+}
+.shell nav button.navSection:first-child {
+  margin-top: 0;
+}
+.shell > aside {
+  border-right: none;
+}
+
+/* Long-form settings, statistical methods and factual records. */
+.preferences,
+.readingRows,
+.factRecords {
+  min-width: 0;
+}
+:is(.preferences, .readingRows, .factRecords) > .panel {
+  display: grid;
+  grid-template-columns: minmax(180px, 28%) minmax(0, 1fr);
+  gap: 10px 5%;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+  align-items: start;
+}
+:is(.preferences, .readingRows, .factRecords) > .panel > * {
+  grid-column: 2;
+  min-width: 0;
+}
+:is(.preferences, .readingRows, .factRecords) > .panel > .panel-title {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-items: start;
+}
+.preferences .panel > button {
+  justify-self: start;
+}
+.preferences label:not(.choice) {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 60%);
+  align-items: center;
+}
+.preferences select {
+  width: 100%;
+  min-width: 0;
+}
+.preferences pre {
+  padding: 4px 0;
+  border: none;
+}
+.preferences .choice {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+}
+.wizard {
+  column-gap: clamp(24px, 5vw, 80px);
+}
+.wizard label.choice {
+  background: none;
+  border-inline: none;
+}
+.wizard label.choice:hover {
+  background: var(--lift);
+}
+.flow {
+  gap: 0;
+}
+.flow span {
+  background: none;
+  text-align: left;
+  padding: 10px 16px 10px 0;
+  border-block: 1px solid var(--line);
+}
+
+/* Read across conditions and down measures. */
+.scroll.comparisons {
+  display: block;
+  background: none;
+}
+.comparisons .reading {
+  display: grid;
+  grid-template-columns: minmax(70px, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
+}
+.comparisons tbody th {
+  background: none;
+  text-transform: none;
+}
+.comparisons .reading button.explain {
+  position: static;
+}
+.comparisons td {
+  vertical-align: middle;
+}
+.transcripts,
+.langPair,
+.secondaryGrid {
+  gap: clamp(20px, 3.5vw, 56px);
+}
+.transcripts .twin,
+.langPair .panel {
+  border-top: 1px solid var(--ink);
+}
+.twin .answer,
+.panel .output,
+.two > .output,
+.two > .outcome {
+  padding: 0;
+  background: none;
+}
+.twin .answer {
+  border-block: 1px solid var(--line);
+  padding-block: 12px;
+}
+.twin .output pre,
+.langPair .output pre {
+  background: none;
+}
+.two > .outcome {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+@media (max-width: 1040px) {
+  .reviewSpread {
+    grid-template-columns: 100%;
+  }
+}
+@media (max-width: 760px) {
+  :is(.preferences, .readingRows, .factRecords) > .panel,
+  .preferences label:not(.choice) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .preferences .panel > button {
+    align-self: start;
+  }
+  .measurements li {
+    column-gap: 8px;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .measurements li > svg {
+    display: none;
+  }
+  .measurements :is(h3, small) {
+    grid-column: 1;
+  }
+  .measurements li > strong {
+    grid-column: 2;
+  }
+  .measurements .explain {
+    grid-column: 3;
+  }
+  .reviewSpread .caseActions {
+    gap: 10px;
+  }
+  .reviewSpread .duo > div {
+    padding-inline: 0;
+  }
+  .reviewSpread .duo > div + div {
+    padding-left: 18px;
+  }
+}

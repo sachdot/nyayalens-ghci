@@ -1,0 +1,72 @@
+:root {
+  color-scheme: light;
+  --body: "Karla Variable", "Noto Sans Tamil", "Noto Sans Devanagari", sans-serif;
+  --display: "Newsreader Variable", "Noto Sans Tamil", "Noto Sans Devanagari", serif;
+
+  /* Warm stock, cooler navigation and recessed controls */
+  --bg: #f5f3eb;
+  --sidebar: #e4e9df;
+  --card: #fffdf7;
+  --input: #fffefa;
+  --lift: #e9ece4;
+  --hover: #d6e0d6;
+  --border: #6c7b72;
+  --line: #c6cfc5;
+  --ink: #193d36;
+  --ink-hover: #254c43;
+  --ink-line: #527068;
+  --text: #182f2b;
+  --secondary: #394f49;
+  --muted: #4b6059;
+
+  /* Apricot on pine, fired copper on paper */
+  --accent: #ffb887;
+  --press: #ac5027;
+  --bright: #112e28;
+  --mint: #205548;
+  --blue: var(--ink);
+  --purple: var(--secondary);
+  --amber: #80411d;
+  --coral: #913b1b;
+  --success: #dceae0;
+  --warning: #f7e5d3;
+  --danger: #f7ddcc;
+  --info: #e1e9e4;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s7: 32px;
+  --s8: 40px;
+  --s9: 48px;
+  --s10: 64px;
+  --gap: 16px;
+  --pad: clamp(24px, 2.15vw, 32px);
+  --radius: 2px;
+  --bar: 70px;
+}
+.mint {
+  --tone: var(--mint);
+  --tint: var(--success);
+}
+.red {
+  --tone: var(--coral);
+  --tint: var(--danger);
+}
+.amber {
+  --tone: var(--amber);
+  --tint: var(--warning);
+}
+.blue {
+  --tone: var(--blue);
+  --tint: var(--info);
+}
+.purple {
+  --tone: var(--purple);
+  --tint: var(--lift);
+}
+:is(.mint, .red, .amber, .blue, .purple) {
+  color: var(--tone);
+}
