@@ -8,7 +8,7 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from storage.database import control
 from . import schemas as s, views, reports
-from .service import ACTIVE, connection, describe, identity, lookup
+from .service import ACTIVE, connection, describe, identity, lookup, visible_runs
 
 router = APIRouter(prefix="/api/v1")
 DB = Annotated[sqlite3.Connection,Depends(connection)]
@@ -20,8 +20,8 @@ def system(request,db):
     engine = request.app.state.engine
     try:
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        queued = db.execute("SELECT count(*) FROM queue").fetchone()[0]
-        active = db.execute("SELECT count(*) FROM runs WHERE state IN (?,?,?)",ACTIVE).fetchone()[0]
+        queued = db.execute("SELECT count(*) FROM queue JOIN runs ON runs.id=queue.run_id WHERE ? OR origin!='mock'", (engine.testing,)).fetchone()[0]
+        active = db.execute("SELECT count(*) FROM runs WHERE state IN (?,?,?) AND (? OR origin!='mock')", (*ACTIVE,engine.testing)).fetchone()[0]
         online,models = engine.models(db)
     except sqlite3.Error:
         raise HTTPException(503,"Database unavailable")
@@ -69,7 +69,7 @@ def runs(db:DB,state:State|None=None,suite:Literal["smoke","pilot"]|None=None,
          origin:Literal["local","mock","replay"]|None=None,sort:Literal["started","state","name"]="started",
          direction:Literal["asc","desc"]="desc",limit:int=Query(20,ge=1,le=100),offset:int=Query(0,ge=0)) -> s.Page:
     """Page audit history by state, suite or origin."""
-    values = [describe(db,r) for r in db.execute("SELECT * FROM runs")]
+    values = [describe(db,r) for r in visible_runs(db)]
     selected = [v for v in values if (not state or v["state"]==state) and (not suite or v["suite"]==suite)
                 and (not origin or v["origin"]==origin)]
     selected.sort(key=lambda v:(v[sort],v["run_id"]),reverse=direction=="desc")
@@ -167,7 +167,7 @@ def analysis_route(section):
                 result["categories"] = a["factual_categories"]
         else:
             result[section] = a[section]
-            if section=="mitigation":
+            if section=="mitigation" and db.testing:
                 result["controls"] = views.controls()
             if section=="statistics":
                 result["methodology"] = reports.METHOD
@@ -200,7 +200,7 @@ def download(run_id:str,db:DB,format:Literal["json","jsonl","metrics","failures"
 
 @router.get("/dashboard/recent-runs",tags=["Dashboard"])
 def recent(db:DB,limit:int=Query(10,ge=1,le=100)) -> s.Page:
-    """Newest runs, including clearly labeled simulations and smoke runs."""
+    """Newest measured runs, including smoke runs."""
     return runs(db,limit=limit,offset=0)
 
 
@@ -208,7 +208,7 @@ def dashboard_route(section):
     @router.get("/dashboard/"+section,tags=["Dashboard"],summary=section.title(),response_model_exclude_unset=True,
                 description="Inventory totals are separate from latest measured pilot metrics.")
     def dashboard(db:DB) -> s.Dashboard:
-        audits = sorted([identity(r) for r in db.execute("SELECT * FROM runs")],key=lambda r:r["started"],reverse=True)
+        audits = sorted([identity(r) for r in visible_runs(db)],key=lambda r:r["started"],reverse=True)
         pilots = [r for r in audits if r["mode"]=="real" and r["suite"]=="pilot" and r["state"]=="COMPLETED"
                   and db.execute("SELECT 1 FROM metrics WHERE run_id=?",(r["run_id"],)).fetchone()]
         uid = pilots[0]["run_id"] if pilots else None

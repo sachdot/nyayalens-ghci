@@ -47,13 +47,22 @@ test("explicit sources and a keyboard-driven review without submission", async (
   await expect(
     page.getByText("Offline replay · Measured").first(),
   ).toBeVisible();
-  await page.getByLabel("Selected audit").selectOption("fixture");
-  await expect(
-    page.getByText("Simulation · Test fixture").first(),
-  ).toBeVisible();
+  await expect(page.locator('option[value="fixture"]')).toHaveCount(0);
+  await page.goto("/dashboard?source=fixture");
+  await expect(page.getByText("Test data unavailable")).toBeVisible();
   await page.goto("/audits/new");
+  await expect(page.getByRole("radio", { name: /Simulation/ })).toHaveCount(0);
   const proceed = page.getByRole("button", { name: "Continue" });
-  await page.getByRole("radio", { name: /Simulation/ }).check();
+  await expect(page.getByText("Select a model")).toBeVisible();
+  await expect(page.getByText("Loading evidence")).toHaveCount(0);
+  const installed = page.locator('input[name="model"]:enabled');
+  if (!(await installed.count())) {
+    await expect(
+      page.getByText(/No available local model|Model discovery unavailable/),
+    ).toBeVisible();
+    return;
+  }
+  await installed.first().check();
   await proceed.press("Enter");
   await page.getByRole("radio", { name: /Controlled pilot/ }).check();
   await proceed.press("Enter");
@@ -146,7 +155,7 @@ test("desktop measured investigation and export", async ({ page }) => {
         .first()
         .waitFor();
     if (key === "mitigation")
-      await page.getByText("Simulated control").first().waitFor();
+      await expect(page.getByRole("table", { name: "Mitigation by condition" })).toBeVisible();
     if (key === "monitor") await page.getByText("Event timeline").waitFor();
     if (key === "comparison")
       await page.getByText("One more model needed").waitFor();
@@ -172,7 +181,9 @@ test("desktop measured investigation and export", async ({ page }) => {
   await capture(page, "presentation");
   for (let i = 1; i < 8; i++) {
     await page.getByRole("button", { name: "Next slide" }).click();
-    await expect(page.locator(".scene small")).toContainText("Scene " + (i + 1) + " ");
+    await expect(page.locator(".scene small")).toContainText(
+      "Scene " + (i + 1) + " ",
+    );
   }
   await expect(
     page.getByRole("heading", { name: "Reports & Evidence" }),

@@ -71,8 +71,7 @@ class EvaluationTests(unittest.TestCase):
             self.assertNotEqual(row["masked_guard"], "Review")
 
     def test_reproducible_browser_fixture(self):
-        html = preflight.DATA.with_name("index.html").read_text(encoding="utf8")
-        embedded = json.loads(html.split("const fixture=")[1].splitlines()[0])
+        embedded = json.loads((preflight.DATA.parents[1] / "tests/fixtures/baseline.json").read_text(encoding="utf8"))
         for result in (app.audit(), app.audit()):
             for key in embedded.keys() - {"started", "run_id", "elapsed_s"}:
                 self.assertEqual(result[key], embedded[key], key)

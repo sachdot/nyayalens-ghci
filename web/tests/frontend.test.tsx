@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import App from "../src/App";
 import snapshot from "../src/fixtures/replay.json";
 import { display, metric, origin, run, bundle } from "../src/api/contracts";
-import { offline } from "../src/api/client";
+import { validateReplay } from "../src/api/client";
 
 const data = bundle.parse(snapshot);
 const { run: r } = data;
@@ -115,7 +115,7 @@ describe("Evidence contracts", () => {
     expect(origin({ ...r, mode: "simulation" }, "api")).toBe("Simulation");
   });
   it("keeps the 45-call fixture separate", async () => {
-    const f = await offline("fixture");
+    const f = bundle.parse((await import("./fixtures/fixture.json")).default);
     expect(f.cases.flatMap((c) => c.requests)).toHaveLength(45);
     expect(f.cases.filter((c) => c.flags.DECISION_FLIP)).toHaveLength(2);
     expect(f.analysis.metrics.repeat).toBeUndefined();
@@ -152,12 +152,42 @@ describe("Workspace", () => {
     await heading("Evaluation Overview");
     expect(screen.getAllByText(/Offline replay · Measured/)[0]).toBeVisible();
   });
-  it("shows permanent simulation badge", async () => {
-    const user = open("/dashboard?source=fixture");
-    await heading("Evaluation Overview");
-    expect(screen.getAllByText("Simulation · Test fixture")[0]).toBeVisible();
-    await user.click(screen.getByRole("link", { name: "Twin Explorer" }));
-    expect(screen.getByText("Simulation · Test fixture")).toBeVisible();
+  it("does not open the retired simulation from a bookmarked URL", async () => {
+    open("/dashboard?source=fixture");
+    await heading("Test data unavailable");
+    expect(screen.queryByText("93.75%")).toBeNull();
+    expect(screen.queryByRole("option", { name: /Simulation/ })).toBeNull();
+  });
+  it("rejects mislabeled or incomplete saved evidence", () => {
+    expect(() =>
+      validateReplay({ ...data, run: { ...r, mode: "simulation" } }),
+    ).toThrow();
+    expect(() =>
+      validateReplay({ ...data, cases: data.cases.slice(1) }),
+    ).toThrow();
+    expect(() =>
+      validateReplay({ ...data, run: { ...r, origin: "mock" } }),
+    ).toThrow();
+  });
+  it("does not select test history returned by older backends", async () => {
+    results["/runs"] = {
+      total: 1,
+      items: [{ ...r, mode: "simulation", origin: "mock" }],
+    };
+    open();
+    await heading("No audit selected");
+    expect(screen.queryByText("93.75%")).toBeNull();
+  });
+  it("shows a missing model registry without a simulation option", async () => {
+    results["/models"] = [];
+    open("/audits/new");
+    await screen.findByText(/No available local model/);
+    expect(screen.queryByRole("radio")).toBeNull();
+  });
+  it("does not substitute another run for a missing archive id", async () => {
+    open("/dashboard?source=replay&run=not-this-pilot");
+    await heading("Audit not found");
+    expect(screen.queryByText("93.75%")).toBeNull();
   });
   it("navigates to the 404 recovery link", async () => {
     open("/nothing");
@@ -247,7 +277,7 @@ describe("Investigation", () => {
     await user.click(btn("Next step"));
     await heading(/2 \/ 7/);
     await user.click(btn(/Repeat control/));
-    expect(screen.getByText(/ran first/)).toBeVisible();
+    expect(screen.getByText(/comes first/)).toBeVisible();
   });
   it("distinguishes agreement and reference correctness", async () => {
     const simulated = structuredClone(data.cases);

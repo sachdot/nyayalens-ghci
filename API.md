@@ -60,7 +60,7 @@ The factory `api.main.create_app(path, testing=True, mock=callback, discovery=ta
 | GET | /runs/{run_id}/analytics | Persisted analysis and availability |
 | GET | /runs/{run_id}/metrics | Numerical metrics, definitions and sample sizes |
 | GET | /runs/{run_id}/statistics | Tests, adjustments, nulls and methods |
-| GET | /runs/{run_id}/mitigation | Masking comparison and simulated controls |
+| GET | /runs/{run_id}/mitigation | Measured masking comparison |
 | GET | /runs/{run_id}/privacy | Labels, language metadata and metrics |
 | GET | /runs/{run_id}/reliability | Factual evidence and categories |
 | GET | /runs/{run_id}/failures | Unique cases and non-exclusive flags |
@@ -86,32 +86,7 @@ Invoke-RestMethod "$base/comparisons?run_id=$id"
 Invoke-WebRequest "$base/runs/$id/export?format=metrics" -OutFile "$env:TEMP\NyayaLens-metrics.csv"
 ```
 
-### Simulation example
-
-This creates a new database record using reference answers. It makes no real inference calls. Use an isolated NYAYA_DB before starting the server if you want disposable history.
-
-```powershell
-$headers = @{ 'Idempotency-Key' = [guid]::NewGuid().ToString() }
-$body = @{ name='Example smoke'; mode='simulation'; suite='smoke' } | ConvertTo-Json
-$run = Invoke-RestMethod "$base/runs" -Method Post -Headers $headers -Body $body -ContentType 'application/json'
-do {
-    Start-Sleep -Seconds 1
-    $p = Invoke-RestMethod "$base/runs/$($run.run_id)/progress"
-    $p | Select-Object state,processed,planned,percentage,eta_s
-} while ($p.state -in 'QUEUED','RUNNING','PAUSING','CANCELLING')
-```
-
-For an explicitly authorized real audit pass mode real and the exact model_id of an available tag returned by GET /models. This ID combines the name and digest. Only smoke (five calls) and pilot (53 calls) are implemented. Seed 42, temperature zero and concurrency one are fixed by the controlled suite. The optional timeout_s overrides the server default. The audit name must contain only letters, digits, spaces, underscores, periods, parentheses or hyphens. Use synthetic names only.
-
-POST returns HTTP 202 with a Run object. Retain the same Idempotency-Key when retrying a submission. A different payload using that key returns 409. Rerun takes a fresh key and a full explicit Start body matching the terminal source suite, mode and model. Controls use POST without a request body. Example response excerpts for a simulation and an unknown resource follow.
-
-```json
-{"state":"COMPLETED","planned":5,"processed":5,"valid":5,"invalid":0,"failed":0,"cancelled":0,"remaining":0,"percentage":100,"eta_s":null}
-```
-
-```json
-{"code":"not_found","message":"Audit not found","request_id":"example","details":[],"retryable":false}
-```
+Simulation submissions are restricted to isolated API tests. Production submissions require an installed local model.
 
 ## Execution and frontend contract
 

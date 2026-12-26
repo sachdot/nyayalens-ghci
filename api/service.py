@@ -16,9 +16,20 @@ LOG = logging.getLogger("uvicorn.error")
 ACTIVE = ("RUNNING","PAUSING","CANCELLING")
 
 
+class AuditConnection(sqlite3.Connection):
+    testing = False
+
+
+def visible_runs(db):
+    if getattr(db, "testing", False):
+        return db.execute("SELECT * FROM runs")
+    return db.execute("SELECT * FROM runs WHERE origin != 'mock'")
+
+
 def connection(request: Request):
     db = sqlite3.connect(request.app.state.engine.path, timeout=5, isolation_level=None,
-                         check_same_thread=False)
+                         check_same_thread=False, factory=AuditConnection)
+    db.testing = request.app.state.engine.testing
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys=ON")
     try:
@@ -31,7 +42,10 @@ def connection(request: Request):
 
 def lookup(db, uid):
     try:
-        return get(db,uid)
+        row = get(db,uid)
+        if row["origin"] == "mock" and not getattr(db, "testing", False):
+            raise ValueError("Test record")
+        return row
     except ValueError:
         raise HTTPException(404,"Audit not found") from None
 
@@ -59,7 +73,10 @@ def simulate(job):
 class Engine:
     def __init__(self,path,testing,enabled,timeout,mock,discovery):
         self.path, self.testing, self.enabled = path,testing,enabled
-        self.timeout, self.mock = timeout,mock or simulate
+        if not testing and (mock is not None or discovery is not None):
+            raise ValueError("Injected providers require an isolated test application")
+        self.timeout = timeout
+        self.mock = (mock or simulate) if testing else None
         self.discovery = discovery
         self.stop = threading.Event()
         self.thread = None
@@ -80,7 +97,7 @@ class Engine:
                 return
             recover(db)
             with transaction(db):
-                for row in db.execute("SELECT id FROM runs WHERE state='QUEUED' AND origin='local'").fetchall():
+                for row in db.execute("SELECT id FROM runs WHERE state='QUEUED' AND (origin='local' OR ?=0)", (self.testing,)).fetchall():
                     change(db,row[0],"PAUSED")
         self.thread = threading.Thread(target=self.consume,name="audit-consumer")
         self.thread.start()
@@ -99,7 +116,7 @@ class Engine:
                     if not head:
                         continue
                     local = head[0]=="local"
-                    if local and self.testing:
+                    if local == self.testing:
                         continue
                     uid = run_next(db,None if local else self.mock,allow_local=local,
                                    stopping=self.stop.is_set)
@@ -140,6 +157,8 @@ class Engine:
         return online,items
 
     def submit(self,db,body,key,parent=None):
+        if body.mode != "real" and not self.testing:
+            raise HTTPException(422, "Simulation is restricted to isolated tests")
         if self.status!="running":
             raise HTTPException(503,"Worker unavailable")
         meta = dict(name=body.name,parent=parent,submission=digest([body.model_dump(),parent]))

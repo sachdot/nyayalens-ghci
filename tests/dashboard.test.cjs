@@ -14,7 +14,7 @@ function dashboard() {
     location: {protocol: 'file:'}
   })
   vm.runInContext(script, context)
-  return {main, load: context.load, data: vm.runInContext('fixture', context)}
+  return {main, load: context.load, data: JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/baseline.json'), 'utf8'))}
 }
 
 test('original replay loads and extra output keys are rejected', () => {

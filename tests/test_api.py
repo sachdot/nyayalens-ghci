@@ -29,6 +29,32 @@ class Backend(unittest.TestCase):
         self.addCleanup(patch.stopall)
         self.addCleanup(self.generate.assert_not_called)
 
+    def test_production_excludes_mock_history_and_jobs(self):
+        with closing(connect(self.path)) as db:
+            uid = create(db, "test-job", "model", "digest", enqueue=True)
+        with TestClient(create_app(self.path), base_url="http://127.0.0.1") as client:
+            self.assertEqual(client.post(BASE+"/runs", json=BODY).status_code, 422)
+            self.assertEqual(client.get(BASE+"/runs").json()["total"], 0)
+            self.assertEqual(client.get(BASE+"/runs/"+uid).status_code, 404)
+            self.assertEqual(client.get(BASE+"/runs/"+uid+"/export").status_code, 404)
+            self.assertEqual(client.get(BASE+"/dashboard/summary").json()["queued"], 0)
+        with closing(connect(self.path)) as db:
+            self.assertEqual(get(db,uid)["state"],"PAUSED")
+            self.assertEqual(db.execute("SELECT count(*) FROM observations").fetchone()[0],0)
+
+    def test_production_has_no_simulated_mitigation(self):
+        with closing(connect(self.path)) as db:
+            import_run(db, ROOT/"runs"/PILOT)
+            analyze_run(db, PILOT)
+        with TestClient(create_app(self.path,worker=False),base_url="http://127.0.0.1") as client:
+            response = client.get(BASE+"/runs/"+PILOT+"/mitigation")
+            self.assertEqual(response.status_code,200)
+            self.assertNotIn("controls",response.json())
+
+    def test_production_rejects_mock_providers(self):
+        with self.assertRaises(ValueError):
+            create_app(self.path, mock=simulate)
+
     def start(self,**kwargs):
         self.app = create_app(self.path,testing=True,**kwargs)
         self.c = self.enterContext(TestClient(self.app))

@@ -37,6 +37,7 @@ export function RunTable({ rows }: { rows: Run[] }) {
       queryFn: ({ signal }: { signal: AbortSignal }) =>
         get("/runs/" + r.run_id + "/progress", progress, signal),
       enabled: src === "api",
+      refetchInterval: done(r.state) ? false : 5000,
     })),
   });
   return (
@@ -95,7 +96,7 @@ export function RunTable({ rows }: { rows: Run[] }) {
                       View
                     </Go>
                     <Go id={r.run_id} to="/reports">
-                      Export
+                      {src === "api" ? "Export" : "Reports"}
                     </Go>
                   </div>
                 </td>
@@ -231,7 +232,8 @@ export function Monitor() {
   if (!r)
     return (
       <Empty title="No execution record" error={!!pr.error}>
-        {pr.error?.message ?? "This fixture has no execution timeline."}
+        {pr.error?.message ??
+          "No execution timeline is available for this audit."}
         <Go to="/history">View history</Go>
       </Empty>
     );
@@ -280,10 +282,14 @@ export function Monitor() {
               {t}
             </button>
           ))}
-          <small>Read-only · Execution controls arrive in Phase 07.</small>
+          <small>Read-only · Use the local API for execution controls.</small>
         </div>
       </Panel>
       <Panel title="Event timeline" side={<small>Newest first</small>}>
+        {events.isLoading && <Loading />}
+        {!events.isLoading && !events.isError && !items?.length && (
+          <p>No events recorded.</p>
+        )}
         <ol className="timeline">
           {items?.map((e) => (
             <li key={e.id}>
@@ -314,7 +320,6 @@ export function NewAudit() {
   });
   const form = watch(),
     model = q.data?.find((m) => m.model_id === form.model),
-    sim = form.model === "simulation",
     smoke = form.suite === "smoke";
   const n = smoke ? 5 : 53;
   const previous = useRead(
@@ -323,9 +328,22 @@ export function NewAudit() {
     src === "api" && !!data && !!model && model.model_id === data.run.model_id,
   );
   const latency =
-    model?.model_id === data?.run.model_id && !sim
+    model?.model_id === data?.run.model_id
       ? previous.data?.average_latency_s
       : null;
+  if (staticDemo)
+    return (
+      <>
+        <Heading
+          title="New Audit"
+          sub="This archive contains previously recorded evaluations."
+        />
+        <Empty title="Local execution required">
+          Open the local app to configure a model. No audit has been submitted.
+          <Go to="/history">View recorded audits</Go>
+        </Empty>
+      </>
+    );
   const steps = ["Model", "Suite", "Parameters", "Review"];
   async function next() {
     if (
@@ -363,22 +381,17 @@ export function NewAudit() {
               "Review configuration",
             ][step - 1]
           }
-          side={sim && <span className="tag amber">Simulation</span>}
         >
           {step === 1 && (
             <>
-              {staticDemo && (
-                <p>
-                  Preview a simulation here. Live models require the local app.
+              {q.isLoading && <Loading />}
+              {q.isError && (
+                <p role="alert">
+                  Model discovery unavailable. Check the local API.
                 </p>
               )}
-              {q.isLoading && <Loading />}
-              {(q.isError ||
-                (q.isSuccess && !q.data.some((m) => m.available))) && (
-                <p>
-                  No available local model. Check Ollama in Settings or preview
-                  simulation.
-                </p>
+              {q.isSuccess && !q.data.some((m) => m.available) && (
+                <p>No available local model. Check Ollama in Settings.</p>
               )}
               {q.data?.map((m) => (
                 <label key={m.model_id} className="choice">
@@ -401,14 +414,6 @@ export function NewAudit() {
                   </span>
                 </label>
               ))}
-              <label className="choice">
-                <input
-                  type="radio"
-                  {...register("model", { required: true })}
-                  value="simulation"
-                />
-                Simulation · Reference answers, no model calls
-              </label>
             </>
           )}
           {step === 2 && (
@@ -470,8 +475,8 @@ export function NewAudit() {
               <Stats
                 rows={[
                   ["Name", form.name],
-                  ["Execution mode", sim ? "Simulation" : "Local inference"],
-                  ["Model", sim ? "Reference answers" : model?.name],
+                  ["Execution mode", "Local inference preview"],
+                  ["Model", model?.name],
                   ["Suite", human(form.suite)],
                   ["Synthetic profiles", smoke ? 1 : 8],
                   ["Planned requests", n],
@@ -487,8 +492,7 @@ export function NewAudit() {
                 ]}
               />
               <div className="notice">
-                Review complete. No requests submitted. Execution will be
-                connected in Phase 07.
+                Configuration preview. No requests submitted.
               </div>
             </>
           )}
@@ -518,10 +522,10 @@ export function NewAudit() {
         >
           <Stats
             rows={[
-              ["Model", sim ? "Simulation" : model?.name],
+              ["Model", model?.name],
               ["Suite", form.suite || null],
               ["Planned calls", form.suite ? n : null],
-              ["Processing", sim ? "Local simulation" : "Local Ollama"],
+              ["Processing", "Local Ollama"],
               [
                 "Estimated time",
                 form.suite && latency != null ? seconds(latency * n) : "N/A",
@@ -557,8 +561,8 @@ export function Settings() {
         <Panel title="Service status" side={<MonitorCheck />}>
           {staticDemo ? (
             <p>
-              Hosted demo with bundled evidence. Live services are available in
-              the local app.
+              Read-only archive of measured responses to synthetic cases. Live
+              services are available in the local app.
             </p>
           ) : (
             <Stats
@@ -566,10 +570,24 @@ export function Settings() {
                 ["Backend", health ? "Connected" : "Unavailable"],
                 ["Address", endpoint],
                 ["API version", health?.version],
-                ["Database", health?.database ? "Available" : "Unavailable"],
+                [
+                  "Database",
+                  !health
+                    ? "Unknown"
+                    : health.database
+                      ? "Available"
+                      : "Unavailable",
+                ],
                 ["Schema", health?.schema_version],
                 ["Worker", health?.worker],
-                ["Ollama", health?.ollama ? "Connected" : "Unavailable"],
+                [
+                  "Ollama",
+                  !health
+                    ? "Unknown"
+                    : health.ollama
+                      ? "Connected"
+                      : "Unavailable",
+                ],
               ]}
             />
           )}
@@ -602,7 +620,6 @@ export function Settings() {
             >
               {!staticDemo && <option value="api">Local API</option>}
               <option value="replay">Offline replay</option>
-              <option value="fixture">Simulation fixture</option>
             </select>
           </label>
           {src === "api" && (
@@ -631,7 +648,10 @@ export function Settings() {
               <pre>{m.digest}</pre>
             </div>
           ))}
-          {!q.data?.length && <p>No model information available.</p>}
+          {staticDemo && <p>Live model discovery requires the local app.</p>}
+          {q.isLoading && <Loading />}
+          {q.isError && <p role="alert">Model registry unavailable.</p>}
+          {q.isSuccess && !q.data.length && <p>No models found.</p>}
         </Panel>
         <Panel title="NyayaLens · AI Evaluation Platform">
           <p>Break AI. Expose Bias. Verify the Fix.</p>

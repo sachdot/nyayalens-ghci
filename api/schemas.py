@@ -11,11 +11,10 @@ class Error(BaseModel):
 
 
 class Start(BaseModel):
-    model_config = ConfigDict(strict=True, extra="forbid", str_strip_whitespace=True,
-        json_schema_extra={"examples":[{"name":"Example simulation","suite":"smoke","mode":"simulation"}]})
+    model_config = ConfigDict(strict=True, extra="forbid", str_strip_whitespace=True)
     name: str = Field(min_length=1,max_length=80,pattern=r"^[\w .()-]+$")
     suite: Literal["pilot","smoke"]
-    mode: Literal["real","simulation"]
+    mode: Literal["real","simulation"] = Field(description="Use real with an installed model. Simulation is test-only.")
     model_id: str | None = Field(default=None,pattern="^[a-f0-9]{64}$")
     seed: int = Field(default=42,ge=42,le=42)
     temperature: float = Field(default=0,ge=0,le=0)

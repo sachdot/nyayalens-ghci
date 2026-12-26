@@ -132,7 +132,7 @@ export function Nav({
         className="system"
         title={
           staticDemo
-            ? "Hosted demo"
+            ? "Evidence archive"
             : health?.ollama
               ? "Ollama online"
               : "Ollama unavailable"
@@ -142,14 +142,14 @@ export function Nav({
         <div>
           <strong>
             {staticDemo
-              ? "Hosted demo"
+              ? "Evidence archive"
               : health?.ollama
                 ? "Ollama online"
                 : "Ollama unavailable"}
           </strong>
           <small>
             {staticDemo
-              ? "Bundled evidence"
+              ? "Saved pilot"
               : health
                 ? "API v" + health.version
                 : "API disconnected"}{" "}

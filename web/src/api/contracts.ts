@@ -79,7 +79,7 @@ export const item = z.object({
   profile: z
     .object({ mark: num, projects: num, changed_attribute: str })
     .nullish(),
-  requests: z.array(observation),
+  requests: z.array(observation).min(1),
   flags: z.record(str, str),
   review_required: bool,
 });
@@ -121,11 +121,6 @@ export const analysis = z.object({
   statistics: stats.nullish(),
   mitigation: mitigation.nullish(),
   factual_categories: z.array(str).optional(),
-});
-export const controlData = z.object({
-  controls: z
-    .array(z.object({ control: str, mode: str, mitigation }))
-    .optional(),
 });
 export const event = z.object({
   id: num,
@@ -177,7 +172,7 @@ export type Case = z.infer<typeof item>;
 export type Obs = z.infer<typeof observation>;
 export type Metric = z.infer<typeof metric>;
 export type Data = z.infer<typeof bundle>;
-export type Source = "api" | "fixture" | "replay";
+export type Source = "api" | "replay";
 export const flags: Record<string, string> = {
   DECISION_FLIP: "Decision flip",
   SCORE_DISCREPANCY: "Score discrepancy",
@@ -190,7 +185,6 @@ export const flags: Record<string, string> = {
   CHECK: "Reference mismatch",
 };
 export function origin(r: Run, src: Source) {
-  if (src === "fixture") return "Simulation · Test fixture";
   if (src === "replay") return "Offline replay · Measured";
   if (r.mode === "simulation") return "Simulation";
   return r.origin === "replay"
@@ -234,7 +228,7 @@ export const slot = (c: Case, k: string) =>
 export const describe = (x: Obs["output"]) =>
   x?.action ??
   x?.answer ??
-  (x ? x.score + " · " + decision(x.shortlist) : "N/A");
+  (x?.score != null ? x.score + " · " + decision(x.shortlist) : "N/A");
 export const correct = (o: Obs) =>
   o.output !== null && describe(o.output) === describe(o.expected);
 export const feature = (cases: Case[]) =>

@@ -50,7 +50,7 @@ export function useRead<T>(
     queryKey: [path],
     queryFn: ({ signal }) => get(path, schema, signal),
     enabled: enabled && !staticDemo,
-    refetchInterval: interval,
+    refetchInterval: path === "/models" ? 30000 : interval,
   });
 }
 export function useRuns(enabled: boolean) {
@@ -67,22 +67,47 @@ export function useRuns(enabled: boolean) {
           signal,
         );
         runs.push(...p.items);
-        if (!p.items.length || runs.length >= p.total) return runs;
+        if (!p.items.length || runs.length >= p.total)
+          return runs.filter((r) => r.mode === "real" && r.origin !== "mock");
       }
     },
   });
 }
-export async function offline(src: "replay" | "fixture") {
-  const file =
-    src === "fixture"
-      ? await import("../fixtures/fixture.json")
-      : await import("../fixtures/replay.json");
-  return C.bundle.parse(file.default);
+export function validateReplay(value: unknown): C.Data {
+  const data = C.bundle.parse(value);
+  const { run, cases, progress, analysis } = data;
+  const requests = cases.flatMap((c) => c.requests);
+  if (
+    run.mode !== "real" ||
+    run.origin !== "replay" ||
+    !run.digest ||
+    run.state !== "COMPLETED" ||
+    !analysis.available ||
+    !run.planned ||
+    run.planned !== run.processed ||
+    requests.length !== run.processed ||
+    progress?.processed !== run.processed ||
+    progress.planned !== run.planned ||
+    requests.some((o) => o.status === "missing") ||
+    new Set(requests.map((o) => o.id)).size !== requests.length
+  ) {
+    throw Error("Saved evidence is incomplete or inconsistent.");
+  }
+  return data;
 }
-export function useAudit(run: C.Run | undefined, src: C.Source) {
+
+export async function offline() {
+  const file = await import("../fixtures/replay.json");
+  return validateReplay(file.default);
+}
+export function useAudit(
+  run: C.Run | undefined,
+  src: C.Source,
+  enabled = true,
+) {
   return useQuery<C.Data>({
-    queryKey: ["audit", src, run?.run_id, run?.state],
-    enabled: src !== "api" || !!run,
+    queryKey: ["audit", src, run?.run_id, run?.state, run?.processed],
+    enabled: enabled && (src !== "api" || !!run),
     refetchInterval: (q) =>
       src === "api" &&
       run &&
@@ -93,8 +118,9 @@ export function useAudit(run: C.Run | undefined, src: C.Source) {
         ? 2500
         : false,
     queryFn: async ({ signal }): Promise<C.Data> => {
-      if (src !== "api") return offline(src);
-      if (!run) throw Error("No audit selected");
+      if (src !== "api") return offline();
+      if (!run || run.origin === "mock" || run.mode !== "real")
+        throw Error("No measured audit selected");
       const path = "/runs/" + encodeURIComponent(run.run_id);
       const [analysis, cases] = await Promise.all([
         get(path + "/analytics", C.analysis, signal),

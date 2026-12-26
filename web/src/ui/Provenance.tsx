@@ -63,14 +63,7 @@ function Metadata() {
       </div>
       <Stats
         rows={[
-          [
-            "Source",
-            src === "api"
-              ? "Local API"
-              : src === "fixture"
-                ? "Bundled fixture"
-                : "Offline replay",
-          ],
+          ["Source", src === "api" ? "Local API" : "Offline replay"],
           ["Measurement", r.mode === "real" ? "Measured" : "Simulation"],
           ["Origin", r.origin === "replay" ? "Imported" : human(r.origin)],
           ["State", human(r.state)],
@@ -78,8 +71,7 @@ function Metadata() {
           ["Model digest", r.digest || null],
           ["Started", date(r.started)],
           ["Suite", r.suite],
-          ["Dataset ID", null],
-          ["Suite version", r.suite === "fixture-v1" ? "v1" : null],
+          ["Inputs", "Synthetic evaluation cases"],
           ["Seed", r.options?.seed],
           ["Temperature", r.options?.temperature],
           ["Planned", r.planned],
@@ -88,7 +80,6 @@ function Metadata() {
           ["Failed", p?.failed],
           ["Invalid", p?.invalid],
           ["Duration", seconds(p?.elapsed_s)],
-          ["Source fingerprint", null],
         ]}
       />
       <p>

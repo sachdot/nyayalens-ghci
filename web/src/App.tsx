@@ -56,14 +56,11 @@ export default function App() {
   const [drawer, setDrawer] = useState(false),
     [compact, setCompact] = useState(localStorage.compact === "true"),
     [reduce, setReduce] = useState(localStorage.reduce === "true");
+  const retired = params.get("source") === "fixture";
   const src: Source =
-    params.get("source") === "fixture"
-      ? "fixture"
-      : staticDemo || params.get("source") === "replay"
-        ? "replay"
-        : "api";
+    staticDemo || params.get("source") === "replay" ? "replay" : "api";
   const system = useRead("/health", health, true, 20000);
-  const history = useRuns(src === "api"),
+  const history = useRuns(!retired && src === "api"),
     path = pathname.split("/")[1],
     detail = ["monitor", "twins", "investigation"].includes(path);
   const runs = src === "api" ? (history.data ?? []) : [];
@@ -76,8 +73,13 @@ export default function App() {
             r.mode === "real" && r.suite === "pilot" && r.state === "COMPLETED",
         ) ?? runs[0])
       : undefined);
-  const audit = useAudit(selected, src),
-    data = audit.data,
+  const audit = useAudit(retired ? undefined : selected, src, !retired),
+    data =
+      audit.error ||
+      (src === "api" && history.error) ||
+      (src === "replay" && requested && requested !== audit.data?.run.run_id)
+        ? undefined
+        : audit.data,
     run = data?.run ?? selected,
     id = run?.run_id ?? "";
   const error = (src === "api" && history.error) || audit.error;
@@ -98,7 +100,7 @@ export default function App() {
     nav("/dashboard" + (value === "api" ? "" : "?source=" + value));
   }
   function pick(rid: string) {
-    if (rid === "fixture" || rid === "replay" || rid === "api") source(rid);
+    if (rid === "replay" || rid === "api") source(rid);
     else
       nav(
         (detail && path !== "investigation"
@@ -222,14 +224,18 @@ export default function App() {
   const absent = error ? (
     <Empty error title="Evidence unavailable">
       <p>
-        {error.message}. Check the local API or explicitly open a saved source.
+        {error.message}{" "}
+        {src === "api"
+          ? "Check the local API or explicitly open a saved source."
+          : "The saved pilot could not be loaded."}
       </p>
       <div className="line">
         <button onClick={() => query.invalidateQueries()}>Retry</button>
-        <button className="primary" onClick={() => source("replay")}>
-          Open offline replay
-        </button>
-        <button onClick={() => source("fixture")}>Simulation fixture</button>
+        {src === "api" && (
+          <button className="primary" onClick={() => source("replay")}>
+            Open offline replay
+          </button>
+        )}
       </div>
     </Empty>
   ) : audit.isFetching || history.isFetching ? (
@@ -340,7 +346,7 @@ export default function App() {
                       }
                     />
                     {staticDemo
-                      ? "Read-only demo"
+                      ? "Read-only archive"
                       : system.isError
                         ? "API offline"
                         : system.data
@@ -367,7 +373,6 @@ export default function App() {
                       </option>
                     ))}
                     <option value="replay">Offline replay · Pilot</option>
-                    <option value="fixture">Simulation · 45 calls</option>
                   </select>
                   <button
                     className="quiet command"
@@ -436,7 +441,19 @@ export default function App() {
                     <Route
                       key={key}
                       path={key}
-                      element={data ? <Page /> : absent}
+                      element={
+                        retired ? (
+                          <Empty title="Test data unavailable">
+                            <button onClick={() => source("replay")}>
+                              Open offline replay
+                            </button>
+                          </Empty>
+                        ) : data ? (
+                          <Page />
+                        ) : (
+                          absent
+                        )
+                      }
                     />
                   ))}
                   <Route path="audits/new" element={<NewAudit />} />
@@ -445,7 +462,7 @@ export default function App() {
                     element={
                       error ? (
                         absent
-                      ) : history.isLoading ? (
+                      ) : history.isLoading || audit.isLoading ? (
                         <Loading />
                       ) : (
                         <History />

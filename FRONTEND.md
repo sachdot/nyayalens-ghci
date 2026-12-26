@@ -38,7 +38,7 @@ web/
   src/
     main.tsx, App.tsx
     api/       client.ts, contracts.ts
-    fixtures/  replay.json, fixture.json
+    fixtures/  replay.json
     pages/     Dashboard.tsx, Evidence.tsx, Labs.tsx, Reports.tsx, Workspace.tsx
     styles/    tokens.css, globals.css, refinements.css
     ui/        Charts.tsx, Distribution.tsx, Nav.tsx, shared.tsx, Difference.tsx, Guide.tsx, Provenance.tsx
@@ -118,7 +118,7 @@ The overview pairs a linked measurement list with the selected investigation. Mi
 | `/fairness` | Inspect the decision matrix, paired scores, Wilson intervals, paired tests, Holm adjustment and bootstrap interval. |
 | `/languages` | Select English, Hindi, Hinglish, Tamil or Tanglish evidence by policy intent. |
 | `/reliability` | Inspect repeat instability, reference decisions, factual checks and abstention. |
-| `/mitigation` | Compare original and masked outcomes with matched coverage and simulated controls. |
+| `/mitigation` | Compare original and masked outcomes with matched coverage. |
 | `/comparison` | Select eligible measured pilots. The backend checks compatibility and supplies matched results or an insufficient-data state. |
 | `/reports` | Preview and download supported reports for the selected backend audit. |
 | `/methodology` | Explore the five-request design, formulas, assumptions and limits. |
@@ -135,7 +135,7 @@ The default API origin is `http://127.0.0.1:8000`. To change ports set `$env:VIT
 | `/runs?limit=100&offset=…` | Paginated history and audit selection |
 | `/runs/{id}/analytics`, `/runs/{id}/cases` | Backend measurements, flags, reference answers and validated responses |
 | `/runs/{id}/progress`, `/runs/{id}/events?limit=1000` | Recorded progress and event timeline |
-| `/runs/{id}/statistics`, `/runs/{id}/mitigation` | Analysis exports and simulated negative controls |
+| `/runs/{id}/statistics`, `/runs/{id}/mitigation` | Analysis exports |
 | `/runs/{id}/reports`, `/runs/{id}/export?format=…` | Available formats and downloads |
 | `/comparisons?run_id=…` | Compatible measured audits with common valid inputs |
 
@@ -143,7 +143,6 @@ Safe reads have a 15-second timeout, query cancellation and a single query retry
 
 1. **Connected** prefers a completed measured pilot unless the user chose another audit. A five-request smoke test stays separate. Imported real measurements retain their origin even when the API is online.
 2. **[Offline replay](http://127.0.0.1:5173/dashboard?source=replay)** explicitly loads a bundled copy of the historical pilot. The frontend server must still be running. Service status can independently show offline.
-3. **[Simulation](http://127.0.0.1:5173/dashboard?source=fixture)** opens the original planted 45-call fixture. This version lacks a repeat observation. Missing analyses stay unavailable.
 
 An API failure offers retry or explicit source selection. No silent simulation occurs. Only local UI preferences persist in browser storage. Both synthetic snapshots ship with the build. Keep it local. `snapshot.py` is an optional maintenance tool that reads the original pilot and a quiescent, immutable SQLite snapshot using the project Python modules. Its default action rewrites the two derived frontend JSON files. Use `--check` to compare against both sources without writing. It is unnecessary for normal startup or testing.
 

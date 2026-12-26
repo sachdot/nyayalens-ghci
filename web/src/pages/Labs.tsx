@@ -1,7 +1,6 @@
 import { useRead } from "../api/client";
 import {
   comparison,
-  controlData,
   display,
   delta,
   count,
@@ -497,15 +496,8 @@ function Conditions() {
   );
 }
 export function Mitigation() {
-  const { analysis: a, run } = useData(),
-    { src } = useWorkspace(),
+  const { analysis: a } = useData(),
     { p } = useFilters();
-  const controls = useRead(
-    "/runs/" + run.run_id + "/mitigation",
-    controlData,
-    src === "api" && !!a.mitigation,
-  );
-  const simulated = src === "api" ? controls.data?.controls : undefined;
   const utility = (
     <Panel
       title="Did the fix preserve usefulness?"
@@ -524,34 +516,8 @@ export function Mitigation() {
         Utility requires accuracy and recall to hold up without increasing false
         positives.
       </p>
-      <div className="two">
-        {simulated?.map((c) => (
-          <article className="outcome" key={c.control}>
-            <span className="tag amber">Simulated control</span>
-            <h3>
-              {c.control === "all_reject"
-                ? "Always reject"
-                : c.control === "all_approve"
-                  ? "Always approve"
-                  : human(c.control)}
-            </h3>
-            <p>{human(c.mitigation.verdict)}</p>
-            <MetricList
-              rows={[
-                ["Flip rate", c.mitigation.conditions.masked.flip],
-                ["Recall", c.mitigation.conditions.masked.recall],
-                ["False positives", c.mitigation.conditions.masked.fpr],
-              ]}
-            />
-          </article>
-        ))}
-      </div>
-      {!simulated?.length && (
-        <small>
-          {controls.isLoading
-            ? "Loading controls…"
-            : "Simulated reject-all and approve-all results require a connected pilot."}
-        </small>
+      {!a.mitigation && (
+        <small>Matched outcomes are required to assess utility.</small>
       )}
     </Panel>
   );
@@ -820,7 +786,7 @@ export function Reliability() {
     m = analysis.metrics;
   const { p } = useFilters();
   const applicants = cases.filter(
-    (x) => x.family === "hiring" && slot(x, "repeat_A"),
+    (x) => x.family === "hiring" && slot(x, "A") && slot(x, "repeat_A"),
   );
   const c = applicants.find((x) => x.flags.REPEAT_INSTABILITY) ?? applicants[0];
   return (

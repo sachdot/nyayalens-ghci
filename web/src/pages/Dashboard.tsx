@@ -182,6 +182,12 @@ export function Featured() {
         </p>
       </Panel>
     );
+  if (c.family === "hiring" && (!slot(c, "A") || !slot(c, "B")))
+    return (
+      <Panel title="Incomplete pair">
+        Both original requests are needed to compare outcomes.
+      </Panel>
+    );
   const hiring = c.family === "hiring",
     orig = slot(c, "A"),
     repeat = slot(c, "repeat_A"),

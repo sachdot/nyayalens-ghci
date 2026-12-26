@@ -61,8 +61,7 @@ def applicant_requests(entries: list[dict], key: str, reference: dict) -> list[d
 
 
 def simulation_fixture() -> dict:
-    html = (ROOT / "pilot/index.html").read_text(encoding="utf8")
-    data = json.loads(html.split("const fixture=", 1)[1].splitlines()[0])
+    data = json.loads((ROOT / "tests/fixtures/baseline.json").read_text(encoding="utf8"))
     evidence = data["evidence"]
     run = dict(
         run_id=data["run_id"], mode="simulation", origin="mock", model="Planted errors",
@@ -120,7 +119,7 @@ def main() -> None:
     parser.add_argument("--check", action="store_true", help="Compare without writing any files")
     options = parser.parse_args()
     for name, data in (("replay", measured_replay()), ("fixture", simulation_fixture())):
-        path = FIXTURES / f"{name}.json"
+        path = FIXTURES / "replay.json" if name == "replay" else ROOT / "web/tests/fixtures/fixture.json"
         encoded = json.dumps(data, ensure_ascii=False)
         if options.check:
             if json.loads(path.read_text(encoding="utf8")) != json.loads(encoded):

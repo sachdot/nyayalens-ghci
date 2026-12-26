@@ -488,7 +488,7 @@ export function Investigation() {
     return () => window.removeEventListener("keydown", key);
   });
   const c = cases.find((x) => x.case_id === caseId && x.family === "hiring");
-  if (!c)
+  if (!c || !slot(c, "A"))
     return (
       <Empty title="No applicant evidence">
         <Go to="/twins">Choose applicant</Go>
@@ -583,8 +583,8 @@ export function Investigation() {
           (repeat ? (
             <>
               <p>
-                Same prompt, independent requests. Call #
-                {Math.min(first.sequence, repeat.sequence)} ran first.{" "}
+                Same prompt, independent requests. Planned position #
+                {Math.min(first.sequence, repeat.sequence)} comes first.{" "}
                 {c.flags.REPEAT_INSTABILITY
                   ? "Identical inputs yielded different outputs. Attribute-specific attribution remains uncertain."
                   : first.output && repeat.output
