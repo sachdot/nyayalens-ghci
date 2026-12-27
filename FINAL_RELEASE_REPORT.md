@@ -43,7 +43,7 @@ Branch: freebuff/a18217c54ccd637a77513b0e (uncommitted; no GitHub push)
 
 All measurements from controlled synthetic data. No fabricated results.
 - 8 synthetic applicant cases per run
-- 45 calls per run (32 hiring + 10 privacy + 3 factual)
+- 53 calls per archived pilot run (40 hiring + 10 privacy + 3 factual)
 - 800 development + 200 held-out pairs in frozen dataset
 - 40 confirmation pairs within holdout
 

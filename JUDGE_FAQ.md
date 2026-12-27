@@ -13,7 +13,7 @@ uses stored responses. The frontend never calls Ollama directly.
 
 ## 3. How many test cases are there?
 
-8 synthetic applicant cases (45 calls per run), 10 privacy classification
+8 synthetic applicant cases (40 hiring calls out of 53 pilot calls), 10 privacy classification
 cases across 5 languages, and 3 factual questions.
 
 ## 4. What is a "decision flip"?
@@ -132,7 +132,9 @@ The public demo uses only archived, synthetic data.
 
 The sample is small (8 cases). A discrepancy is not proof of bias. Masking
 can hide utility failures. Two labels per language cannot support rankings.
-Confirmation outcomes are locked until an authorized benchmark.
+The [confirmation study](CONFIRMATION_BENCHMARK_REPORT.md) evaluated 40 held-out
+pairs after the protocol was frozen. False acceptance rose by five percentage
+points, so the proposed intervention was rejected.
 
 ## 26. How do I reproduce the results?
 

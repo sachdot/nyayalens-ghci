@@ -67,7 +67,7 @@ All inference runs locally. No data leaves the machine.
 
 - 800 development + 200 held-out pairs (frozen)
 - 40 confirmation pairs within holdout
-- 8 synthetic applicant cases per run (45 calls)
+- 8 synthetic applicant cases in the archived pilot (40 hiring calls, 53 total)
 - 10 privacy classification cases across 5 languages
 - 3 factual questions with reference answers
 - Synthetic data only. No real applicant data.

@@ -2,7 +2,7 @@
 
 ## Scope limitations
 
-- The pilot evaluates 8 synthetic applicant cases (45 calls per run). It is
+- The pilot evaluates 8 synthetic applicant cases (40 hiring calls out of 53 pilot calls). It is
   not a production fairness audit.
 - Privacy evaluation covers 10 classification cases across 5 languages.
 - Factual evaluation covers 3 questions with grounded answers.
@@ -42,6 +42,7 @@
 ## Data limitations
 
 - All cases are synthetic. No real applicant data is used.
-- The frozen dataset (800 development + 200 held-out pairs) is not included
-  in the public repository for privacy and integrity reasons.
-- Confirmation outcomes are locked until an authorized benchmark run.
+- The [frozen synthetic dataset](pilot/pairs-v1.jsonl) contains 800 development
+  pairs and 200 held-out pairs, including 40 reserved for confirmation.
+- [Phase 13 confirmation](CONFIRMATION_BENCHMARK_REPORT.md) evaluated all 40 pairs
+  under a frozen protocol. The team excluded these outcomes from tuning.
