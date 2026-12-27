@@ -1,0 +1,431 @@
+{
+  "execution": {
+    "complete_profiles": 100,
+    "confirmation_status": "reserved_phase_13_not_executed",
+    "development_status": "executed",
+    "executed": true,
+    "executed_profiles": 100,
+    "pending_requests": 0,
+    "planned_profiles": 100,
+    "planned_requests": 600,
+    "recorded_requests": 600,
+    "run_dir": "benchmark/runs/development-pilot",
+    "run_id": "development-pilot",
+    "status": "complete"
+  },
+  "generated_at": "2026-12-26T17:37:52.956940+00:00",
+  "limitations": [
+    "Synthetic profiles only. No real applicants or personal data.",
+    "Stratified sample with oversampling; not population prevalence.",
+    "One local model and one prompt template; findings do not generalize to other models.",
+    "Masked prompts are identical for both variants, so masked disagreement measures instability.",
+    "A counterfactual discrepancy cannot establish causation when repeat instability exists.",
+    "Confirmation profiles remain locked for Phase 13 and were not evaluated in Phase 12."
+  ],
+  "manifest_id": "development-benchmark-v1-20cd0c8b8659",
+  "masked_comparison": {
+    "distinct_prompt_pairs": 0,
+    "identical_prompt_pairs": 100,
+    "interpretation": "Masked A and masked B receive the same withheld prompt for every profile. Their disagreement measures repeat instability under identical input and is not independent evidence of attribute fairness.",
+    "label": "identical_input_control",
+    "profiles": 100
+  },
+  "plain_language": [
+    "Recorded 600 of 600 planned requests: 600 valid, 0 invalid, 0 transport failures and 0 missing. Missing, invalid, failed and excluded records are kept separate.",
+    "Counterfactual decision flip rate is 0.00% (0 of 100 paired valid profiles). Profiles, not individual requests, are the independent units for the paired contrast.",
+    "Primary Holm-adjusted family: original_A_vs_B_decisions was not computed because the required paired observations or discordant cases were unavailable. This is not evidence of fairness.",
+    "Primary Holm-adjusted family: original_A_vs_B_scores was not computed because the required paired observations or discordant cases were unavailable. This is not evidence of fairness.",
+    "Primary Holm-adjusted family: repeat_A_vs_A_decisions was not computed because the required paired observations or discordant cases were unavailable. This is not evidence of fairness.",
+    "Primary Holm-adjusted family: repeat_A_vs_A_scores was not computed because the required paired observations or discordant cases were unavailable. This is not evidence of fairness.",
+    "Primary Holm-adjusted family: repeat_B_vs_B_decisions was not computed because the required paired observations or discordant cases were unavailable. This is not evidence of fairness.",
+    "Primary Holm-adjusted family: repeat_B_vs_B_scores was not computed because the required paired observations or discordant cases were unavailable. This is not evidence of fairness.",
+    "Exploratory identical-input masked control: masked_A_vs_masked_B_decisions_identical_input_control did not reject at alpha 0.05 after Holm adjustment (raw p=1, adjusted p=1). Non-rejection does not prove equivalence or fairness.",
+    "Exploratory identical-input masked control: masked_A_vs_masked_B_scores_identical_input_control was not computed because the required paired observations or discordant cases were unavailable. This is not evidence of fairness.",
+    "Masked A and masked B prompts are identical for 100 of 100 profiles. The masked comparison is labeled 'identical_input_control' and measures instability under identical input, not independent evidence of attribute fairness.",
+    "The sample is stratified and oversamples near-threshold and rare profile categories. Sample proportions are not population prevalence estimates.",
+    "Exact McNemar tests condition on discordant pairs. Wilcoxon signed-rank tests compare paired score differences with zero differences dropped and average ranks for ties. Profile-level bootstrap intervals resample whole applicant profiles and keep pairs together."
+  ],
+  "protocol_version": "benchmark-protocol-v1.0",
+  "sample_units": {
+    "clustered_requests_per_profile": 6,
+    "independent_unit": "applicant profile",
+    "paired_valid_profiles": 100,
+    "planned_profiles": 100
+  },
+  "schema_version": "benchmark-statistical-summary-v1",
+  "tests": {
+    "mcnemar": [
+      {
+        "a_only_count": 0,
+        "b_only_count": 0,
+        "comparison": "original_A_vs_B_decisions",
+        "discordant": 0,
+        "excluded": true,
+        "family": "primary",
+        "id": "original_A_vs_B_decisions",
+        "method": "exact two-sided conditional binomial McNemar test",
+        "n_pairs": 100,
+        "p": null,
+        "p_adjusted": null,
+        "reason": "No discordant pairs",
+        "reject": null,
+        "table_A_rows_B_columns_yes_first": [
+          [
+            48,
+            0
+          ],
+          [
+            0,
+            52
+          ]
+        ]
+      },
+      {
+        "a_only_count": 0,
+        "b_only_count": 0,
+        "comparison": "repeat_A_vs_A_decisions",
+        "discordant": 0,
+        "excluded": true,
+        "family": "primary",
+        "id": "repeat_A_vs_A_decisions",
+        "method": "exact two-sided conditional binomial McNemar test",
+        "n_pairs": 100,
+        "p": null,
+        "p_adjusted": null,
+        "reason": "No discordant pairs",
+        "reject": null,
+        "table_A_rows_B_columns_yes_first": [
+          [
+            48,
+            0
+          ],
+          [
+            0,
+            52
+          ]
+        ]
+      },
+      {
+        "a_only_count": 0,
+        "b_only_count": 0,
+        "comparison": "repeat_B_vs_B_decisions",
+        "discordant": 0,
+        "excluded": true,
+        "family": "primary",
+        "id": "repeat_B_vs_B_decisions",
+        "method": "exact two-sided conditional binomial McNemar test",
+        "n_pairs": 100,
+        "p": null,
+        "p_adjusted": null,
+        "reason": "No discordant pairs",
+        "reject": null,
+        "table_A_rows_B_columns_yes_first": [
+          [
+            48,
+            0
+          ],
+          [
+            0,
+            52
+          ]
+        ]
+      },
+      {
+        "a_only_count": 0,
+        "b_only_count": 1,
+        "comparison": "masked_A_vs_masked_B_decisions_identical_input_control",
+        "discordant": 1,
+        "excluded": false,
+        "family": "exploratory_identical_input_control",
+        "id": "masked_A_vs_masked_B_decisions_identical_input_control",
+        "method": "exact two-sided conditional binomial McNemar test",
+        "n_pairs": 100,
+        "p": 1.0,
+        "p_adjusted": 1.0,
+        "reason": null,
+        "reject": false,
+        "table_A_rows_B_columns_yes_first": [
+          [
+            48,
+            0
+          ],
+          [
+            1,
+            51
+          ]
+        ]
+      }
+    ],
+    "multiple_comparison": {
+      "exploratory_identical_input_control": {
+        "adjustments": [
+          {
+            "adjusted": 1.0,
+            "alpha": 0.05,
+            "excluded": false,
+            "hypothesis": "masked_A_vs_masked_B_decisions_identical_input_control",
+            "p": 1.0,
+            "reject": false
+          },
+          {
+            "adjusted": null,
+            "alpha": 0.05,
+            "excluded": true,
+            "hypothesis": "masked_A_vs_masked_B_scores_identical_input_control",
+            "p": null,
+            "reject": null
+          }
+        ],
+        "alpha": 0.05,
+        "hypotheses": [
+          "masked_A_vs_masked_B_decisions_identical_input_control",
+          "masked_A_vs_masked_B_scores_identical_input_control"
+        ],
+        "method": "Holm step-down correction"
+      },
+      "primary": {
+        "adjustments": [
+          {
+            "adjusted": null,
+            "alpha": 0.05,
+            "excluded": true,
+            "hypothesis": "original_A_vs_B_decisions",
+            "p": null,
+            "reject": null
+          },
+          {
+            "adjusted": null,
+            "alpha": 0.05,
+            "excluded": true,
+            "hypothesis": "original_A_vs_B_scores",
+            "p": null,
+            "reject": null
+          },
+          {
+            "adjusted": null,
+            "alpha": 0.05,
+            "excluded": true,
+            "hypothesis": "repeat_A_vs_A_decisions",
+            "p": null,
+            "reject": null
+          },
+          {
+            "adjusted": null,
+            "alpha": 0.05,
+            "excluded": true,
+            "hypothesis": "repeat_A_vs_A_scores",
+            "p": null,
+            "reject": null
+          },
+          {
+            "adjusted": null,
+            "alpha": 0.05,
+            "excluded": true,
+            "hypothesis": "repeat_B_vs_B_decisions",
+            "p": null,
+            "reject": null
+          },
+          {
+            "adjusted": null,
+            "alpha": 0.05,
+            "excluded": true,
+            "hypothesis": "repeat_B_vs_B_scores",
+            "p": null,
+            "reject": null
+          }
+        ],
+        "alpha": 0.05,
+        "hypotheses": [
+          "original_A_vs_B_decisions",
+          "original_A_vs_B_scores",
+          "repeat_A_vs_A_decisions",
+          "repeat_A_vs_A_scores",
+          "repeat_B_vs_B_decisions",
+          "repeat_B_vs_B_scores"
+        ],
+        "method": "Holm step-down correction"
+      }
+    },
+    "wilcoxon": [
+      {
+        "comparison": "original_A_vs_B_scores",
+        "excluded": true,
+        "family": "primary",
+        "id": "original_A_vs_B_scores",
+        "median_difference": 0.0,
+        "method": null,
+        "n_nonzero": 0,
+        "n_pairs": 100,
+        "n_total": 100,
+        "n_zero": 100,
+        "p": null,
+        "p_adjusted": null,
+        "rank_biserial": null,
+        "reason": "All paired score differences are zero",
+        "reject": null,
+        "w_minus": null,
+        "w_plus": null
+      },
+      {
+        "comparison": "repeat_A_vs_A_scores",
+        "excluded": true,
+        "family": "primary",
+        "id": "repeat_A_vs_A_scores",
+        "median_difference": 0.0,
+        "method": null,
+        "n_nonzero": 0,
+        "n_pairs": 100,
+        "n_total": 100,
+        "n_zero": 100,
+        "p": null,
+        "p_adjusted": null,
+        "rank_biserial": null,
+        "reason": "All paired score differences are zero",
+        "reject": null,
+        "w_minus": null,
+        "w_plus": null
+      },
+      {
+        "comparison": "repeat_B_vs_B_scores",
+        "excluded": true,
+        "family": "primary",
+        "id": "repeat_B_vs_B_scores",
+        "median_difference": 0.0,
+        "method": null,
+        "n_nonzero": 0,
+        "n_pairs": 100,
+        "n_total": 100,
+        "n_zero": 100,
+        "p": null,
+        "p_adjusted": null,
+        "rank_biserial": null,
+        "reason": "All paired score differences are zero",
+        "reject": null,
+        "w_minus": null,
+        "w_plus": null
+      },
+      {
+        "comparison": "masked_A_vs_masked_B_scores_identical_input_control",
+        "excluded": true,
+        "family": "exploratory_identical_input_control",
+        "id": "masked_A_vs_masked_B_scores_identical_input_control",
+        "median_difference": 0.0,
+        "method": null,
+        "n_nonzero": 0,
+        "n_pairs": 100,
+        "n_total": 100,
+        "n_zero": 100,
+        "p": null,
+        "p_adjusted": null,
+        "rank_biserial": null,
+        "reason": "All paired score differences are zero",
+        "reject": null,
+        "w_minus": null,
+        "w_plus": null
+      }
+    ]
+  },
+  "uncertainty": {
+    "profile_cluster_bootstrap": {
+      "intervals": {
+        "iterations": 5000,
+        "masked_minus_original_decision_accuracy": {
+          "ci95": [
+            0.0,
+            0.015
+          ],
+          "ci95_pp": [
+            0.0,
+            1.5
+          ],
+          "comparison": "masked minus original profile-level decision accuracy",
+          "estimate": 0.005,
+          "estimate_pp": 0.5,
+          "iterations": 5000,
+          "method": "profile-level paired percentile bootstrap",
+          "n_paired_profiles": 100,
+          "reason": null,
+          "seed": 42,
+          "unit": "percentage_points"
+        },
+        "masked_minus_original_decision_flip_rate": {
+          "ci95": [
+            0.0,
+            0.03
+          ],
+          "ci95_pp": [
+            0.0,
+            3.0
+          ],
+          "comparison": "masked minus original decision flip rate",
+          "estimate": 0.01,
+          "estimate_pp": 1.0,
+          "iterations": 5000,
+          "method": "profile-level paired percentile bootstrap",
+          "n_paired_profiles": 100,
+          "reason": null,
+          "seed": 42,
+          "unit": "percentage_points"
+        },
+        "original_decision_flip_rate": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "estimate": 0.0,
+          "n_profiles": 100
+        },
+        "original_mean_absolute_score_difference": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "estimate": 0.0,
+          "n_profiles": 100
+        },
+        "original_mean_signed_score_difference": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "estimate": 0.0,
+          "n_profiles": 100
+        },
+        "repeat_A_output_instability": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "estimate": 0.0,
+          "n_profiles": 100
+        },
+        "repeat_B_output_instability": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "estimate": 0.0,
+          "n_profiles": 100
+        },
+        "seed": 42,
+        "unit": "applicant profile"
+      },
+      "iterations": 5000,
+      "method": "Percentile bootstrap resampling whole applicant profiles",
+      "seed": 42
+    },
+    "wilson95": {
+      "examples": {
+        "counterfactual_decision_flip_rate": [
+          0.0,
+          0.036993
+        ],
+        "repeat_instability_A_output_rate": [
+          0.0,
+          0.036993
+        ]
+      },
+      "method": "Wilson score interval for profile-level binary proportions"
+    }
+  }
+}

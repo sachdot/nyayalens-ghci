@@ -1,0 +1,187 @@
+/* Repair Lab */
+.repairFlow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.repairFlow li {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 10px 12px;
+  display: grid;
+  gap: 3px;
+}
+.repairFlow li strong {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--selected);
+  color: var(--mint);
+  font-size: 12px;
+}
+.repairFlow li span {
+  font-weight: 600;
+  font-size: 13px;
+}
+.repairFlow li small {
+  font-size: 12px;
+  color: var(--secondary);
+  line-height: 1.35;
+}
+@media (max-width: 900px) {
+  .repairFlow {
+    grid-template-columns: 1fr;
+  }
+}
+.repairTop {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 16px;
+}
+@media (max-width: 950px) {
+  .repairTop {
+    grid-template-columns: 1fr;
+  }
+}
+.repairFailureList {
+  display: grid;
+  gap: 6px;
+  max-height: 390px;
+  overflow: auto;
+  padding-right: 4px;
+}
+.repairFailure {
+  text-align: left;
+  display: grid;
+  gap: 3px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: var(--radius);
+  white-space: normal;
+  justify-content: flex-start;
+}
+.repairFailure strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.repairFailure small {
+  font-size: 11px;
+  color: var(--secondary);
+  line-height: 1.3;
+}
+.repairFailure.chosen {
+  border-color: var(--mint);
+  background: var(--selected);
+}
+.repairStrategyHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+.repairStrategyHead span {
+  color: var(--secondary);
+  font-size: 13px;
+  flex: 1;
+}
+.repairStrategyHead code {
+  font-size: 11px;
+  color: var(--secondary);
+}
+.diffLegend {
+  font-size: 12px;
+  color: var(--secondary);
+}
+.diffDel {
+  background: color-mix(in srgb, var(--coral) 22%, transparent);
+  color: inherit;
+  text-decoration: line-through;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+.diffIns {
+  background: color-mix(in srgb, var(--mint) 20%, transparent);
+  color: inherit;
+  text-decoration: none;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+.repairSplit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 900px) {
+  .repairSplit {
+    grid-template-columns: 1fr;
+  }
+}
+.repairSplit > section {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 12px;
+  min-width: 0;
+}
+.repairSplit h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--secondary);
+}
+.repairSplit h4 {
+  margin: 10px 0 4px;
+  font-family: var(--body);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--secondary);
+}
+.repairSplit pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 260px;
+  overflow: auto;
+  font-size: 12px;
+  line-height: 1.5;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  background: var(--lift);
+  margin: 0;
+}
+.repairSide p {
+  margin: 4px 0;
+  font-size: 13px;
+}
+.repairMetric {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: baseline;
+}
+.repairMetric small {
+  color: var(--secondary);
+  font-size: 11px;
+}
+.repairChange {
+  font-weight: 600;
+  color: var(--blue);
+}
+.repairCi {
+  flex-basis: 100%;
+}
+.repairHeadline {
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.45;
+}

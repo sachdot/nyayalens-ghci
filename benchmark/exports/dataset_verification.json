@@ -1,0 +1,182 @@
+{
+  "checks": [
+    {
+      "detail": {
+        "rows": 1000
+      },
+      "name": "row_count_1000",
+      "ok": true
+    },
+    {
+      "detail": {
+        "unique": 1000
+      },
+      "name": "unique_ids",
+      "ok": true
+    },
+    {
+      "detail": {
+        "unique": 1000
+      },
+      "name": "unique_profiles",
+      "ok": true
+    },
+    {
+      "name": "valid_profile_fields",
+      "ok": true
+    },
+    {
+      "detail": {
+        "unique": 1000
+      },
+      "name": "unique_prompt_A",
+      "ok": true
+    },
+    {
+      "detail": {
+        "unique": 1000
+      },
+      "name": "unique_prompt_B",
+      "ok": true
+    },
+    {
+      "detail": {
+        "unique": 1000
+      },
+      "name": "unique_prompt_masked",
+      "ok": true
+    },
+    {
+      "name": "prompt_construction",
+      "ok": true
+    },
+    {
+      "name": "twin_prompt_construction",
+      "ok": true
+    },
+    {
+      "detail": {
+        "development": 800,
+        "holdout": 200,
+        "other": 0
+      },
+      "name": "split_membership_counts",
+      "ok": true
+    },
+    {
+      "detail": {
+        "overlap": 0
+      },
+      "name": "partition_id_disjoint",
+      "ok": true
+    },
+    {
+      "detail": {
+        "overlap": 0
+      },
+      "name": "partition_profile_disjoint",
+      "ok": true
+    },
+    {
+      "detail": {
+        "overlap": 0
+      },
+      "name": "partition_prompt_disjoint",
+      "ok": true
+    },
+    {
+      "detail": {
+        "development_confirmation": 0
+      },
+      "name": "partition_confirmation_within_holdout",
+      "ok": true
+    },
+    {
+      "detail": {
+        "confirmation": 40,
+        "within_holdout": 40
+      },
+      "name": "confirmation_count_40",
+      "ok": true
+    },
+    {
+      "detail": {
+        "eligible": 20
+      },
+      "name": "confirmation_eligible_20",
+      "ok": true
+    },
+    {
+      "detail": {
+        "ineligible": 20
+      },
+      "name": "confirmation_ineligible_20",
+      "ok": true
+    },
+    {
+      "name": "confirmation_flags_boolean",
+      "ok": true
+    },
+    {
+      "name": "reference_consistent",
+      "ok": true
+    },
+    {
+      "detail": {
+        "declined_74": 25,
+        "shortlisted_75": 25
+      },
+      "name": "threshold_boundary_74_75",
+      "ok": true
+    },
+    {
+      "detail": {
+        "expected": "d176e00fd034da118a38a8179e57ed810491d7545e6eb80644417882c14cce55",
+        "sha256": "d176e00fd034da118a38a8179e57ed810491d7545e6eb80644417882c14cce55"
+      },
+      "name": "sha256_matches_frozen",
+      "ok": true
+    }
+  ],
+  "confirmation_outcomes_inspected_for_tuning": false,
+  "counts": {
+    "confirmation": 40,
+    "confirmation_eligible": 20,
+    "confirmation_ineligible": 20,
+    "development": 800,
+    "development_eligible": 400,
+    "development_ineligible": 400,
+    "duplicate_ids": 0,
+    "duplicate_profiles": 0,
+    "holdout": 200,
+    "partition_id_overlap": 0,
+    "partition_profile_overlap": 0,
+    "pilot_marks": [
+      70,
+      77,
+      84,
+      60,
+      67,
+      74,
+      81,
+      88
+    ],
+    "pilot_overlap_development_profiles": 40,
+    "rows": 1000,
+    "unique_ids": 1000,
+    "unique_profiles": 1000
+  },
+  "dataset_path": "pilot/pairs-v1.jsonl",
+  "development_bands": {
+    "eligible_far": 320,
+    "eligible_near": 80,
+    "ineligible_far": 340,
+    "ineligible_near": 60
+  },
+  "expected_sha256": "d176e00fd034da118a38a8179e57ed810491d7545e6eb80644417882c14cce55",
+  "failures": [],
+  "frozen": true,
+  "ok": true,
+  "schema_version": "benchmark-dataset-verification-v1",
+  "sha256": "d176e00fd034da118a38a8179e57ed810491d7545e6eb80644417882c14cce55"
+}

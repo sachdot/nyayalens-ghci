@@ -1,7 +1,7 @@
 :root {
   color-scheme: light;
-  --body: "Karla Variable", "Noto Sans Tamil", "Noto Sans Devanagari", sans-serif;
-  --display: "Newsreader Variable", "Noto Sans Tamil", "Noto Sans Devanagari", serif;
+  --body: "Karla Variable", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", sans-serif;
+  --display: "Newsreader Variable", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", serif;
 
   /* Warm stock, cooler navigation and recessed controls */
   --bg: #f5f3eb;

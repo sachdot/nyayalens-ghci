@@ -349,7 +349,7 @@ describe("Investigation", () => {
   });
   it("avoids a fake comparison", async () => {
     open("/comparison");
-    await heading("One more model needed");
+    await heading("Insufficient data for a measured comparison");
   });
   it("uses saved checkpoints and disabled controls", async () => {
     open("/monitor");

@@ -16,6 +16,7 @@ import {
   Columns2,
   Files,
   BookOpen,
+  FlaskConical,
   Settings,
   PanelLeftClose,
   PanelLeftOpen,
@@ -46,13 +47,16 @@ export const groups: [string, [string, string, LucideIcon][]][] = [
   [
     "Improve",
     [
-      ["mitigation", "Mitigation Lab", Wrench],
+      ["repair-lab", "Repair Lab", Wrench],
+      ["mitigation", "Mitigation Lab", ShieldCheck],
       ["comparison", "Model Arena", Columns2],
+      ["test-studio", "Test Studio", FlaskConical],
     ],
   ],
   [
     "Evidence",
     [
+      ["benchmark", "Expanded Benchmark", FlaskConical],
       ["reports", "Reports", Files],
       ["methodology", "Methodology", BookOpen],
     ],

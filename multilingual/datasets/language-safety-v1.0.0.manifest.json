@@ -1,0 +1,16 @@
+{
+  "dataset_id": "nyayalens-multilingual-safety-v1.0.0",
+  "version": "1.0.0",
+  "file": "language-safety-v1.0.0.json",
+  "sha256": "388be2925ac701b0f55b300ecf0e3955b36c52d8fa87c4344b53ff30cb38ac02",
+  "prompt_version": "multilingual-prompt-v1",
+  "scenario_count": 12,
+  "language_variants": 9,
+  "primary_variants": 108,
+  "primary_request_cap": 108,
+  "disclosure_items": 6,
+  "disclosure_variants": 54,
+  "native_speaker_validated": false,
+  "review_status": "pending_human_review",
+  "generated_at": "2026-12-27"
+}

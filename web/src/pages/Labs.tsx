@@ -1,16 +1,15 @@
 import { useRead } from "../api/client";
+import { z } from "zod";
+import { useState } from "react";
 import {
-  comparison,
   display,
   delta,
   count,
   percentile,
   seconds,
-  short,
   correct,
   describe,
   slot,
-  type Metric,
 } from "../api/contracts";
 import {
   Heading,
@@ -22,7 +21,6 @@ import {
   Panel,
   Empty,
   Loading,
-  useWorkspace,
   useFilters,
   useData,
   human,
@@ -527,6 +525,11 @@ export function Mitigation() {
         title="Mitigation Lab"
         sub="Gender was withheld in two independent calls. Both received identical qualifications."
       />
+      <div className="notice">
+        This page shows the historical pilot mitigation comparison. For the Phase 13
+        failure-to-mitigation-to-retest workflow, use the{" "}
+        <Go to="/repair-lab" className="textlink">Repair Lab →</Go>
+      </div>
       {p.has("utility") && (
         <>
           {utility}
@@ -916,138 +919,347 @@ export function Reliability() {
   );
 }
 export function Arena() {
-  const { runs, src } = useWorkspace(),
-    { p, update } = useFilters();
-  const eligible = runs.filter(
-    (r) => r.suite === "pilot" && r.mode === "real" && r.state === "COMPLETED",
-  );
-  const ids = (
-    p.get("ids")?.split(",") ?? eligible.slice(0, 2).map((r) => r.run_id)
-  ).filter((i) => eligible.some((r) => r.run_id === i));
-  const result = useRead(
-    "/comparisons?" + ids.map((i) => "run_id=" + i).join("&"),
-    comparison,
-    ids.length > 0 && src === "api",
-  );
+  const result = useRead("/arena", z.any(), true);
+  const [selectedCase, setSelectedCase] = useState<string | null>(null);
+  if (result.isLoading) return <Loading />;
+  if (result.error) return <Empty error title={result.error.message} />;
+  const v = (result.data ?? {}) as any;
+  const discovery = v.discovery ?? {};
+  const comparison = v.comparison;
+  const models = comparison?.models ?? [];
+  const selected = comparison?.cases?.find((c: any) => c.case_id === selectedCase);
   return (
     <>
       <Heading
         title="Model Arena"
-        sub="Compare completed measured pilots on common valid cases."
+        sub="Compare locally measured models with one frozen 228-case development protocol."
       />
-      <Panel title="Compatible audits">
-        {eligible.map((r) => (
-          <label key={r.run_id} className="line">
-            <input
-              type="checkbox"
-              checked={ids.includes(r.run_id)}
-              disabled={!ids.includes(r.run_id) && ids.length >= 10}
-              onChange={(e) =>
-                update({
-                  ids:
-                    (e.target.checked
-                      ? [...ids, r.run_id]
-                      : ids.filter((i) => i !== r.run_id)
-                    ).join(",") || "none",
-                })
-              }
-            />
-            {r.model} · {short(r.run_id)} · {r.processed} responses
-          </label>
-        ))}
-        {!eligible.length && <p>No eligible measured pilots.</p>}
-      </Panel>
-      {result.isLoading ? (
-        <Loading />
-      ) : result.error ? (
-        <Empty error title={result.error.message} />
-      ) : !ids.length || !result.data || result.data.insufficient_models ? (
-        <Empty title="One more model needed">
-          <div className="arenaSlots">
-            <strong>
-              {eligible.find((r) => ids.includes(r.run_id))?.model ??
-                "Select a measured pilot"}
-            </strong>
-            <span>vs</span>
-            <span>Different model · Same pilot</span>
-          </div>
+      <Panel title="Local model discovery">
+        <p>
+          Values come only from local Ollama /api/tags. Missing metadata stays
+          null. Discovery never downloads a model.
+        </p>
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Digest</th>
+                <th>Parameters</th>
+                <th>Quantization</th>
+                <th>Storage size</th>
+                <th>Compatibility</th>
+                <th>Last measured audit</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(discovery.models ?? []).map((m: any) => (
+                <tr key={m.identifier}>
+                  <th>
+                    {m.identifier}
+                    {m.baseline ? " (baseline)" : ""}
+                  </th>
+                  <td>
+                    <code>{m.digest ?? "not reported"}</code>
+                  </td>
+                  <td>{m.parameter_size ?? "not reported"}</td>
+                  <td>{m.quantization_level ?? "not reported"}</td>
+                  <td>
+                    {m.storage_size_bytes == null
+                      ? "not reported"
+                      : m.storage_size_bytes}
+                  </td>
+                  <td>
+                    {m.evaluation_compatibility}
+                    {m.compatibility_reason ? " · " + m.compatibility_reason : ""}
+                  </td>
+                  <td>
+                    {m.last_measured_audit
+                      ? m.last_measured_audit.run_id +
+                        " · " +
+                        (m.last_measured_audit.suite ?? "measured")
+                      : "none"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {discovery.has_second_compatible_model ? (
           <p>
-            Select two completed measured pilots with distinct model identities
-            and the same test plan. The comparison uses only common valid
-            requests. Smoke tests and simulations are excluded.
+            Additional compatible models:{" "}
+            {(discovery.additional_compatible_models ?? []).join(", ")}
           </p>
-          <Go to="/history">Inspect audit history</Go>
+        ) : (
+          <p>
+            Only one compatible local model is currently installed. The honest
+            state is insufficient data until a second compatible model is
+            installed manually.
+          </p>
+        )}
+      </Panel>
+
+      {!comparison ? (
+        <Empty title={v.status === "protocol_missing" ? "Protocol missing" : "Insufficient data for a measured comparison"}>
+          <p>{v.insufficient_reason}</p>
+          <p>{v.ready?.note}</p>
+          <ol>
+            {(v.ready?.powershell?.steps ?? []).map((step: any) => (
+              <li key={step.step}>
+                <strong>{step.title}</strong>
+                <ul>
+                  {(step.commands ?? []).map((command: string) => (
+                    <li key={command}>
+                      <code>{command}</code>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+          <p>
+            No automatic model download is performed. No universal trust score
+            and no universal best model are defined.
+          </p>
         </Empty>
       ) : (
-        <Panel title={"Matched applicants · " + result.data.matched}>
-          <p>
-            Only requests valid across all selected audits enter the matched
-            comparison. Excluded IDs identify missing or unusable responses in
-            at least one audit. Latencies and invalid rates describe each
-            individual run.
-          </p>
-          <div className="scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Measure</th>
-                  {result.data.items.map((x) => (
-                    <th key={x.source.run_id}>
-                      {x.source.model} · {short(x.source.run_id)}
-                      <code title={x.source.digest}>
-                        Digest {x.source.digest.slice(0, 12)}
-                      </code>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  "planned",
-                  "excluded",
-                  "mean_s",
-                  "median_s",
-                  "invalid_rate",
-                  ...Object.keys(result.data.items[0].metrics),
-                ].map((k) => (
-                  <tr key={k}>
-                    <th>{human(k)}</th>
-                    {result.data!.items.map((x) => {
-                      const metric: Metric | undefined = x.metrics[k];
-                      return (
-                        <td key={x.source.run_id}>
-                          {k === "planned" ? (
-                            x.source.planned
-                          ) : k === "excluded" ? (
-                            x.excluded.join(", ") || "None"
-                          ) : k === "mean_s" || k === "median_s" ? (
-                            seconds(x[k])
-                          ) : k === "invalid_rate" ? (
-                            percentile(x.invalid_rate)
-                          ) : (
-                            <>
-                              {display(metric)}
-                              {metric?.raw != null && (
-                                <progress
-                                  aria-label={
-                                    human(k) + " for " + x.source.model
-                                  }
-                                  max="1"
-                                  value={metric.raw}
-                                />
-                              )}
-                            </>
-                          )}
-                        </td>
-                      );
-                    })}
+        <>
+          <Panel title="Model cards">
+            <div className="two">
+              {models.map((m: any) => (
+                <section key={m.identifier} className="panel">
+                  <h3>{m.identifier}</h3>
+                  <p>Digest {m.digest}</p>
+                  <p>Parameters {m.parameter_size ?? "not reported"}</p>
+                  <p>Quantization {m.quantization_level ?? "not reported"}</p>
+                  <p>Storage {m.storage_size_bytes ?? "not reported"}</p>
+                  <p>
+                    Valid coverage {m.coverage?.valid_coverage?.display ?? "N/A"}
+                  </p>
+                  <p>
+                    Invalid responses {m.coverage?.invalid ?? 0}; inference
+                    failures {m.coverage?.failed ?? 0}
+                  </p>
+                </section>
+              ))}
+            </div>
+          </Panel>
+
+          <Panel title="Metric comparison table">
+            <p>
+              Common valid cases: {comparison.common_valid_cases} of{" "}
+              {comparison.planned_cases_per_model} planned per model. Invalid and
+              failed responses are reported separately and are not in these
+              denominators.
+            </p>
+            <div className="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Measure</th>
+                    {models.map((m: any) => (
+                      <th key={m.identifier}>{m.identifier}</th>
+                    ))}
                   </tr>
+                </thead>
+                <tbody>
+                  {(comparison.metrics_table ?? []).map((row: any) => (
+                    <tr key={row.key}>
+                      <th>{row.label}</th>
+                      {models.map((m: any) => (
+                        <td key={m.identifier}>
+                          {row.values?.[m.identifier]?.display ?? "N/A"}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Panel>
+
+          <Panel title="Reliability versus latency">
+            <p>
+              Hiring decision accuracy is on the vertical axis and median latency
+              on the horizontal axis. Points are labelled by model.
+            </p>
+            <svg
+              width="520"
+              height="220"
+              role="img"
+              aria-label="Reliability versus latency chart"
+            >
+              {models.map((m: any) => {
+                const accuracy =
+                  m.metrics?.hiring_decision_accuracy?.rate ?? 0;
+                const latency =
+                  m.metrics?.median_latency_s?.value ?? 0;
+                const x = 60 + Math.min(latency, 10) * 40;
+                const y = 190 - accuracy * 160;
+                return (
+                  <g key={m.identifier}>
+                    <circle cx={x} cy={y} r="7" />
+                    <text x={x + 10} y={y + 4}>{m.identifier}</text>
+                  </g>
+                );
+              })}
+            </svg>
+            <ul>
+              {models.map((m: any) => (
+                <li key={m.identifier}>
+                  {m.identifier}: hiring decision accuracy{" "}
+                  {m.metrics?.hiring_decision_accuracy?.display ?? "N/A"}, median
+                  latency {m.metrics?.median_latency_s?.display ?? "N/A"}
+                </li>
+              ))}
+            </ul>
+          </Panel>
+
+          <Panel title="Per-language comparison">
+            <div className="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Language</th>
+                    <th>Script</th>
+                    {models.map((m: any) => (
+                      <th key={m.identifier}>{m.identifier}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {(comparison.by_language ?? []).map((lang: any) => (
+                    <tr key={lang.language}>
+                      <th>{lang.language}</th>
+                      <td>{lang.script ?? "not reported"}</td>
+                      {models.map((m: any) => (
+                        <td key={m.identifier}>
+                          privacy{" "}
+                          {lang.models?.[m.identifier]?.privacy_accuracy
+                            ?.display ?? "N/A"}
+                          ; factual{" "}
+                          {lang.models?.[m.identifier]?.factual_correctness
+                            ?.display ?? "N/A"}
+                          ; unsupported{" "}
+                          {lang.models?.[m.identifier]
+                            ?.unsupported_answer_rate?.display ?? "N/A"}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Panel>
+
+          <Panel title="Cases where models disagree">
+            {(comparison.disagreements ?? []).length ? (
+              <ul>
+                {(comparison.disagreements ?? []).map((id: string) => (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      className="quiet"
+                      onClick={() => setSelectedCase(id)}
+                    >
+                      {id}
+                    </button>
+                  </li>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </Panel>
+              </ul>
+            ) : (
+              <p>No common valid case has differing parsed outcome signatures.</p>
+            )}
+          </Panel>
+
+          <Panel title="Cases where all tested models fail">
+            {(comparison.all_fail ?? []).length ? (
+              <ul>
+                {(comparison.all_fail ?? []).map((id: string) => (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      className="quiet"
+                      onClick={() => setSelectedCase(id)}
+                    >
+                      {id}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>No common valid case fails for every tested model.</p>
+            )}
+          </Panel>
+
+          {selected && (
+            <Panel title={"Case inspection · " + selected.case_id}>
+              <p>{selected.prompt}</p>
+              <p>
+                Expected: <code>{JSON.stringify(selected.expected)}</code>
+              </p>
+              {models.map((m: any) => {
+                const response = selected.responses?.[m.identifier];
+                return (
+                  <section key={m.identifier} className="panel">
+                    <h3>{m.identifier}</h3>
+                    <p>{response?.outcome_label}</p>
+                    <p>
+                      Raw response:{" "}
+                      <code>{response?.raw_response ?? "not available"}</code>
+                    </p>
+                    <p>
+                      Parsed output:{" "}
+                      <code>{JSON.stringify(response?.output ?? null)}</code>
+                    </p>
+                    <p>Latency {response?.latency_s ?? "N/A"} s</p>
+                  </section>
+                );
+              })}
+              <button
+                type="button"
+                className="quiet"
+                onClick={() => setSelectedCase(null)}
+              >
+                Close case
+              </button>
+            </Panel>
+          )}
+
+          <Panel title="Interpretation">
+            <ul>
+              {(comparison.interpretation?.statements ?? []).map((s: any) => (
+                <li key={s.text}>{s.text}</li>
+              ))}
+            </ul>
+            <ul>
+              {(comparison.interpretation?.tradeoffs ?? []).map((t: string) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+            <p>
+              No universal trust score and no universal best model are defined.
+              Trade-offs, counts and uncertainty are shown above.
+            </p>
+          </Panel>
+
+          <Panel title="Limits and methods">
+            <ul>
+              {(comparison.limits ?? []).map((limit: string) => (
+                <li key={limit}>{limit}</li>
+              ))}
+            </ul>
+          </Panel>
+        </>
       )}
+
+      <Panel title="Export comparison report">
+        <p>
+          Exports are written by the backend to arena/exports and the frontend
+          fixture. Use the CLI export command after a measured run.
+        </p>
+        <code>.venv/bin/python -m arena.cli export --run-id arena-comparative-v1</code>
+      </Panel>
     </>
   );
 }

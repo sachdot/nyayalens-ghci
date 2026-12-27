@@ -310,7 +310,7 @@ export function Dashboard() {
   return (
     <>
       <div className="line overviewTitle">
-        <Heading title="Evaluation Overview" sub="" />
+        <Heading title="Evaluation Overview" sub="Find where AI fails. Investigate why. Verify what helps." />
         <SlotSummary />
         <button className="quiet explore" onClick={tour}>
           <Compass />

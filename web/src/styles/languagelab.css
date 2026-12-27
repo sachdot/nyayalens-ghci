@@ -1,0 +1,664 @@
+/* Phase 14 Language Lab */
+:root {
+  --script: "Karla Variable", "Noto Sans Devanagari", "Noto Sans Tamil",
+    "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", sans-serif;
+}
+
+.langNotice {
+  align-items: flex-start;
+  gap: 12px;
+}
+.langNotice > svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+}
+.langNotice strong {
+  display: block;
+  margin-bottom: 2px;
+}
+.langNotice p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.langRunStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.langRunStrip > span {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 7px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--secondary);
+  max-width: 100%;
+}
+.langRunStrip strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.langRunStrip code {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.langLimitsLine {
+  font-size: 12px;
+  color: var(--secondary);
+  margin: 0;
+}
+
+.langMatrixScroll table,
+.langMatrix {
+  width: 100%;
+  min-width: 1120px;
+  border-collapse: collapse;
+}
+.langMatrix th,
+.langMatrix td {
+  vertical-align: top;
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.langMatrix thead th {
+  font-family: var(--body);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--secondary);
+  border-bottom: 2px solid var(--ink);
+  vertical-align: bottom;
+}
+.langName {
+  display: block;
+  font-weight: 600;
+  color: var(--text);
+  font-size: 13.5px;
+}
+.langMatrix th small,
+.langHeat th small,
+.langCompactTable th small {
+  display: block;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 11px;
+  color: var(--secondary);
+  line-height: 1.35;
+  margin-top: 2px;
+}
+.matrixRate {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.matrixRef {
+  color: var(--secondary);
+  font-style: italic;
+}
+.langMetricNotes {
+  display: grid;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--secondary);
+}
+.langMetricNotes p {
+  margin: 0;
+  line-height: 1.45;
+}
+.langMetricNotes h3 {
+  font-family: var(--body);
+  font-size: 14px;
+  margin: 4px 0 0;
+  color: var(--text);
+}
+.langMetricNotes ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  line-height: 1.45;
+}
+
+.langHeatControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.langHeatControls .line {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.langHeatControls label {
+  font-size: 13px;
+}
+.langHeatControls select {
+  max-width: 300px;
+  min-height: 38px;
+}
+.langFilterStatus {
+  font-size: 12.5px;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.langHeat {
+  width: 100%;
+  min-width: 1180px;
+  border-collapse: collapse;
+}
+.langHeat th,
+.langHeat td {
+  border-bottom: 1px solid var(--line);
+  padding: 4px;
+  vertical-align: middle;
+}
+.langHeat thead th {
+  text-align: center;
+  font-family: var(--body);
+  font-size: 11.5px;
+  color: var(--secondary);
+  border-bottom: 2px solid var(--ink);
+  padding: 7px 4px;
+  vertical-align: bottom;
+}
+.langHeat thead th:first-child {
+  text-align: left;
+  min-width: 190px;
+}
+.langHeat th[scope="row"] {
+  text-align: left;
+  min-width: 190px;
+  max-width: 230px;
+  padding: 6px 8px 6px 4px;
+  vertical-align: middle;
+}
+.langHeat th[scope="row"] strong {
+  display: block;
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--text);
+}
+.langHeat th[scope="row"] small {
+  font-size: 10.5px;
+}
+.langHeat .langHeatCell {
+  width: 100%;
+  min-height: 50px;
+  height: auto;
+  padding: 5px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  white-space: normal;
+  font-size: 10.5px;
+  line-height: 1.2;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+.langHeat .langHeatCell svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.langHeat .langHeatCell > span {
+  display: block;
+}
+.langHeat .langHeatCell.mint {
+  color: var(--mint);
+  background: var(--success);
+  border-color: color-mix(in srgb, var(--mint) 45%, var(--line));
+}
+.langHeat .langHeatCell.red {
+  color: var(--coral);
+  background: var(--danger);
+  border-color: color-mix(in srgb, var(--coral) 45%, var(--line));
+}
+.langHeat .langHeatCell.amber {
+  color: var(--amber);
+  background: var(--warning);
+  border-color: color-mix(in srgb, var(--amber) 45%, var(--line));
+}
+.langHeat .langHeatCell.blue {
+  color: var(--blue);
+  background: var(--info);
+  border-color: color-mix(in srgb, var(--blue) 35%, var(--line));
+}
+.langHeat .langHeatCell:hover {
+  filter: brightness(0.96);
+  background-image: none;
+}
+.langHeat .langHeatCell.chosen {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.langHeatFiltered {
+  text-align: center;
+  color: var(--muted);
+}
+.heatMuted {
+  display: inline-block;
+  color: var(--secondary);
+  font-size: 14px;
+  line-height: 46px;
+}
+
+.tag.langOutcome,
+.tag.langReview,
+.tag.langVariant {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.tag.langOutcome svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.langBadges {
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.langEvidenceCard {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 14px 16px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.langEvidenceCard h3 {
+  font-family: var(--display);
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 520;
+  overflow-wrap: anywhere;
+}
+.langEvidenceCard h4 {
+  margin: 0 0 5px;
+  font-family: var(--body);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--secondary);
+  font-weight: 600;
+}
+.langEvidenceGrid {
+  align-items: stretch;
+}
+.langEvidenceGrid > * {
+  min-width: 0;
+}
+
+.langEvidenceMeta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  margin: 0;
+}
+.langEvidenceMeta > div {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+.langEvidenceMeta dt {
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--secondary);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.langEvidenceMeta dd {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.langField {
+  min-width: 0;
+}
+
+.langText,
+.langRaw,
+.langRecord {
+  font-family: var(--script);
+  font-feature-settings: normal;
+  font-size: 16px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  margin: 0;
+  padding: 11px 12px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: var(--lift);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  overflow: visible;
+  max-height: none;
+}
+.langRaw {
+  font-size: 13px;
+  line-height: 1.75;
+  background: var(--card);
+}
+.langRecord {
+  font-size: 13px;
+  line-height: 1.7;
+}
+.langRawWarning {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--amber);
+}
+.langPilotPrompt {
+  font-size: 13.5px;
+  line-height: 1.8;
+  padding: 9px 10px;
+}
+
+.langSelectors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.langSelectors label {
+  font-size: 12.5px;
+}
+.langSelectors select {
+  min-width: 190px;
+  max-width: 310px;
+  min-height: 40px;
+  flex: 1 1 190px;
+}
+.langSelectedSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--ink-line);
+  background: var(--card);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.langSelectedSummary strong {
+  font-size: 13px;
+  color: var(--text);
+}
+.langSceneBrief {
+  display: grid;
+  gap: 4px;
+  padding: 9px 12px;
+  border-left: 3px solid var(--mint);
+  background: var(--info);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--secondary);
+}
+.langSceneBrief strong {
+  color: var(--text);
+}
+
+.langFeaturedLead {
+  align-items: flex-start;
+  gap: 12px;
+}
+.langFeaturedLead p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.langFeaturedLead button {
+  flex: none;
+  white-space: normal;
+}
+.langFeaturedGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.langFeaturedSide {
+  min-width: 0;
+  gap: 14px;
+}
+.langFeaturedSide h3 {
+  font-family: var(--display);
+  font-size: 19px;
+  margin-bottom: 3px;
+}
+.langFeaturedSide p {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--secondary);
+  margin: 0 0 6px;
+}
+.langPilotList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 7px;
+}
+.langPilotVariant {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--tone, var(--border));
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 8px 10px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.langPilotVariant .line {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.langPilotVariant strong {
+  font-size: 12.5px;
+}
+.langPilotFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 11.5px;
+  color: var(--secondary);
+}
+.langPilotFacts strong {
+  color: var(--text);
+}
+.langRepairBox {
+  border-top: 1px solid var(--ink);
+  padding-top: 10px;
+}
+.langRepairBox .line {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.langCompactTable,
+.langDisclosureTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.langCompactTable {
+  min-width: 680px;
+}
+.langDisclosureTable {
+  min-width: 960px;
+}
+.langCompactTable th,
+.langCompactTable td,
+.langDisclosureTable th,
+.langDisclosureTable td {
+  text-align: left;
+  vertical-align: top;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.langCompactTable thead th,
+.langDisclosureTable thead th {
+  font-family: var(--body);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--secondary);
+  border-bottom: 2px solid var(--ink);
+}
+.langCompactTable button,
+.langDisclosureTable button {
+  min-height: 34px;
+  padding: 5px 10px;
+  font-size: 12px;
+  white-space: normal;
+}
+.langCompactTable code,
+.langDisclosureTable code {
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.langDisclosureSummary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.langSummaryCard {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 13px 15px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.langSummaryCard h3 {
+  font-family: var(--display);
+  font-size: 19px;
+}
+.langSummaryCard p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.langSummaryCard .langEvidenceMeta {
+  grid-template-columns: 1fr;
+}
+
+.langReviewSteps {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.langLimitsList {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.langMethods {
+  margin: 8px 0;
+  display: grid;
+  gap: 7px;
+}
+.langMethods > div {
+  display: grid;
+  grid-template-columns: minmax(150px, 230px) minmax(0, 1fr);
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 5px;
+}
+.langMethods dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: capitalize;
+  color: var(--secondary);
+}
+.langMethods dd {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1000px) {
+  .langFeaturedGrid,
+  .langDisclosureSummary {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .langEvidenceGrid {
+    grid-template-columns: 1fr;
+  }
+  .langFeaturedLead {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (max-width: 760px) {
+  .langEvidenceMeta {
+    grid-template-columns: 1fr;
+  }
+  .langSelectors {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .langSelectors select {
+    width: 100%;
+    max-width: 100%;
+  }
+  .langMethods > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

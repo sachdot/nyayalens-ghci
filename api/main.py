@@ -44,9 +44,9 @@ def create_app(path=None,*,testing=False,worker=True,timeout=180,mock=None,disco
     app = FastAPI(title="NyayaLens",version="1.0.0",lifespan=lifespan,
                   description="GenAI Fairness, Reliability and Multilingual Safety Evaluation Platform")
     app.state.engine = engine
-    origins = ["http://127.0.0.1:5173"]
+    origins = ["http://127.0.0.1:5173", "http://127.0.0.1:3000"]
     if localhost:
-        origins.append("http://localhost:5173")
+        origins.extend(["http://localhost:5173", "http://localhost:3000"])
     app.add_middleware(CORSMiddleware,allow_origins=origins,allow_methods=["GET","POST"],
                        allow_headers=["Content-Type","Idempotency-Key"],expose_headers=["X-Request-ID","Content-Disposition"])
 

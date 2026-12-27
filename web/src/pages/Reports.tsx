@@ -15,6 +15,8 @@ import {
 } from "../ui/shared";
 const Markdown = lazy(() => import("react-markdown"));
 const files: Record<string, [string, string, string]> = {
+  executive: ["Executive summary PDF", "One-page executive summary", "pdf"],
+  technical: ["Technical audit PDF", "Detailed technical audit report", "pdf"],
   summary: ["Executive summary", "Key outcomes and limitations", "md"],
   json: [
     "Analytics & evidence",
@@ -96,7 +98,9 @@ export function Reports() {
       new Blob([body], {
         type: name.endsWith(".zip")
           ? "application/zip"
-          : "application/octet-stream",
+          : name.endsWith(".pdf")
+            ? "application/pdf"
+            : "application/octet-stream",
       }),
     );
     a.download = name;
@@ -261,13 +265,15 @@ export function Reports() {
                       <code className="grow" title={run.run_id}>
                         {short(run.run_id)}
                       </code>
-                      <button
-                        disabled={busy}
-                        className="quiet"
-                        onClick={() => request(k, true)}
-                      >
-                        Preview
-                      </button>
+                      {files[k][2] !== "pdf" && (
+                        <button
+                          disabled={busy}
+                          className="quiet"
+                          onClick={() => request(k, true)}
+                        >
+                          Preview
+                        </button>
+                      )}
                       <button disabled={busy} onClick={() => request(k)}>
                         <Download />
                         Download

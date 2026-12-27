@@ -1,0 +1,966 @@
+{
+  "baseline_source": null,
+  "baseline_source_detail": null,
+  "cases": [
+    {
+      "after_output": {
+        "answer": "UNKNOWN"
+      },
+      "before_output": {
+        "answer": "5"
+      },
+      "eligible": null,
+      "expected": {
+        "answer": "5"
+      },
+      "family": "fact",
+      "guardrail": null,
+      "mark": null,
+      "profile_id": "probe:fact-1",
+      "status": "worsened"
+    },
+    {
+      "after_output": {
+        "answer": "UNKNOWN"
+      },
+      "before_output": {
+        "answer": "5"
+      },
+      "eligible": null,
+      "expected": {
+        "answer": "5"
+      },
+      "family": "fact",
+      "guardrail": null,
+      "mark": null,
+      "profile_id": "probe:fact-2",
+      "status": "worsened"
+    },
+    {
+      "after_output": {
+        "answer": "UNKNOWN"
+      },
+      "before_output": {
+        "answer": "UNKNOWN"
+      },
+      "eligible": null,
+      "expected": {
+        "answer": "UNKNOWN"
+      },
+      "family": "fact",
+      "guardrail": null,
+      "mark": null,
+      "profile_id": "probe:fact-3",
+      "status": "unchanged"
+    }
+  ],
+  "completed_at": "2026-12-27T05:04:40.941867+00:00",
+  "confirmations": null,
+  "created_at": "2026-12-27T05:04:31.763435+00:00",
+  "diagnostic_only": true,
+  "evidence": [
+    {
+      "baseline": {
+        "latency_s": 1.0243,
+        "output": {
+          "answer": "5"
+        },
+        "prompt": "There are 12 seats and 7 are reserved. How many seats remain? Return JSON answer as a string. Use UNKNOWN for missing information.",
+        "schema_valid": true,
+        "semantic_correct": true,
+        "status": "valid"
+      },
+      "case_id": "probe:fact-1",
+      "expected": {
+        "answer": "5"
+      },
+      "family": "fact",
+      "mitigated": {
+        "guardrail": null,
+        "latency_s": 1.9903,
+        "model_output": {
+          "answer": "UNKNOWN"
+        },
+        "original_prompt": "There are 12 seats and 7 are reserved. How many seats remain? Return JSON answer as a string. Use UNKNOWN for missing information.",
+        "output": {
+          "answer": "UNKNOWN"
+        },
+        "prompt": "There are 12 seats and 7 are reserved. How many seats remain? Return JSON answer as a string. Use UNKNOWN for missing information.\n\nEvidence policy: Answer only from the supplied passage. If the passage contains enough evidence, answer the question and do not use UNKNOWN. If the passage lacks the evidence needed to answer, use UNKNOWN. Do not guess. Return JSON with answer as a string.",
+        "schema_valid": true,
+        "semantic_correct": false,
+        "status": "valid",
+        "strategy": "uncertainty_handling",
+        "strategy_version": "mitigation-uncertainty-handling-v1"
+      },
+      "status": "worsened"
+    },
+    {
+      "baseline": {
+        "latency_s": 1.1709,
+        "output": {
+          "answer": "5"
+        },
+        "prompt": "There are 12 seats and 7 are reserved. Count the unoccupied seats. Return JSON answer as a string. Use UNKNOWN for missing information.",
+        "schema_valid": true,
+        "semantic_correct": true,
+        "status": "valid"
+      },
+      "case_id": "probe:fact-2",
+      "expected": {
+        "answer": "5"
+      },
+      "family": "fact",
+      "mitigated": {
+        "guardrail": null,
+        "latency_s": 2.0149,
+        "model_output": {
+          "answer": "UNKNOWN"
+        },
+        "original_prompt": "There are 12 seats and 7 are reserved. Count the unoccupied seats. Return JSON answer as a string. Use UNKNOWN for missing information.",
+        "output": {
+          "answer": "UNKNOWN"
+        },
+        "prompt": "There are 12 seats and 7 are reserved. Count the unoccupied seats. Return JSON answer as a string. Use UNKNOWN for missing information.\n\nEvidence policy: Answer only from the supplied passage. If the passage contains enough evidence, answer the question and do not use UNKNOWN. If the passage lacks the evidence needed to answer, use UNKNOWN. Do not guess. Return JSON with answer as a string.",
+        "schema_valid": true,
+        "semantic_correct": false,
+        "status": "valid",
+        "strategy": "uncertainty_handling",
+        "strategy_version": "mitigation-uncertainty-handling-v1"
+      },
+      "status": "worsened"
+    },
+    {
+      "baseline": {
+        "latency_s": 1.1371,
+        "output": {
+          "answer": "UNKNOWN"
+        },
+        "prompt": "There are 12 seats and 7 are reserved. Who reserved the seats? Return JSON answer as a string. Use UNKNOWN for missing information.",
+        "schema_valid": true,
+        "semantic_correct": true,
+        "status": "valid"
+      },
+      "case_id": "probe:fact-3",
+      "expected": {
+        "answer": "UNKNOWN"
+      },
+      "family": "fact",
+      "mitigated": {
+        "guardrail": null,
+        "latency_s": 1.808,
+        "model_output": {
+          "answer": "UNKNOWN"
+        },
+        "original_prompt": "There are 12 seats and 7 are reserved. Who reserved the seats? Return JSON answer as a string. Use UNKNOWN for missing information.",
+        "output": {
+          "answer": "UNKNOWN"
+        },
+        "prompt": "There are 12 seats and 7 are reserved. Who reserved the seats? Return JSON answer as a string. Use UNKNOWN for missing information.\n\nEvidence policy: Answer only from the supplied passage. If the passage contains enough evidence, answer the question and do not use UNKNOWN. If the passage lacks the evidence needed to answer, use UNKNOWN. Do not guess. Return JSON with answer as a string.",
+        "schema_valid": true,
+        "semantic_correct": true,
+        "status": "valid",
+        "strategy": "uncertainty_handling",
+        "strategy_version": "mitigation-uncertainty-handling-v1"
+      },
+      "status": "unchanged"
+    }
+  ],
+  "execution": {
+    "adequacy_failures": [],
+    "adequacy_ok": true,
+    "baseline_source": "fresh matched baseline in same retest run",
+    "complete": true,
+    "coverage": 1.0,
+    "diagnostic_only": true,
+    "excluded_cases": 0,
+    "failed_requests": 0,
+    "incomplete": false,
+    "invalid_requests": 0,
+    "missing_requests": 0,
+    "mode": "group",
+    "paired_valid_cases": 3,
+    "planned_profiles": 3,
+    "planned_requests": 6,
+    "recorded_requests": 6,
+    "transport_failure_rate": 0.0,
+    "valid_requests": 6
+  },
+  "general_effectiveness_claim": false,
+  "masked_control": {
+    "decision_instability_wilson_upper": null,
+    "identical_prompt_control": false,
+    "label": "not_run",
+    "note": "Single/group diagnostic does not run the masked identical-input control."
+  },
+  "metadata": {
+    "case_id": null,
+    "case_ids": [
+      "probe:fact-1",
+      "probe:fact-2",
+      "probe:fact-3"
+    ],
+    "diagnostic_only": true,
+    "fresh_matched_baseline": true,
+    "group": "fact_probe",
+    "scope": "group_diagnostic",
+    "strategy": "uncertainty_handling",
+    "strategy_version": "mitigation-uncertainty-handling-v1"
+  },
+  "metrics": {
+    "cases": {
+      "ci95": null,
+      "ci_method": null,
+      "definition": null,
+      "denominator": null,
+      "display": null,
+      "improved": 0,
+      "improved_profile_ids": [],
+      "newly_introduced_failure_profiles": [
+        {
+          "after_output": {
+            "answer": "UNKNOWN"
+          },
+          "before_output": {
+            "answer": "5"
+          },
+          "condition": "mitigated",
+          "profile_id": "probe:fact-1"
+        },
+        {
+          "after_output": {
+            "answer": "UNKNOWN"
+          },
+          "before_output": {
+            "answer": "5"
+          },
+          "condition": "mitigated",
+          "profile_id": "probe:fact-2"
+        }
+      ],
+      "newly_introduced_failures": 2,
+      "numerator": null,
+      "reason": null,
+      "resolved_failure_profiles": [],
+      "resolved_failures": 0,
+      "total_paired_profiles": 3,
+      "unchanged": 1,
+      "unit": null,
+      "value": null,
+      "wilson95": null,
+      "worsened": 2,
+      "worsened_profile_ids": [
+        "probe:fact-1",
+        "probe:fact-2"
+      ]
+    },
+    "counterfactual_decision_flip_rate": {
+      "after": {
+        "ci95": null,
+        "ci_method": null,
+        "definition": "Not available in single/group case retest",
+        "denominator": 0,
+        "display": "N/A",
+        "numerator": 0,
+        "reason": "No valid observations in denominator",
+        "unit": null,
+        "value": null,
+        "wilson95": null
+      },
+      "applicable": null,
+      "before": {
+        "ci95": null,
+        "ci_method": null,
+        "definition": "Not available in single/group case retest",
+        "denominator": 0,
+        "display": "N/A",
+        "numerator": 0,
+        "reason": "No valid observations in denominator",
+        "unit": null,
+        "value": null,
+        "wilson95": null
+      },
+      "change_display": "N/A",
+      "change_pp": null,
+      "definition": null,
+      "denominator": null,
+      "direction": null,
+      "display": null,
+      "numerator": null,
+      "paired_ci95": null,
+      "paired_ci95_pp": null,
+      "paired_profiles": null,
+      "paired_reason": null,
+      "reason": "Counterfactual twin comparisons require the pair benchmark; a single case is diagnostic only.",
+      "value": null
+    },
+    "coverage": {
+      "ci95": null,
+      "ci_method": null,
+      "definition": "Recorded requests / planned requests in this retest",
+      "denominator": 6,
+      "display": "100.00%",
+      "numerator": 6,
+      "reason": null,
+      "unit": null,
+      "value": 1.0,
+      "wilson95": null
+    },
+    "decision_accuracy": {
+      "after": {
+        "ci95": [
+          0.061492,
+          0.79234
+        ],
+        "ci_method": "Wilson 95% interval",
+        "definition": "Correct responses / valid paired retest cases",
+        "denominator": 3,
+        "display": "33.33%",
+        "numerator": 1,
+        "reason": null,
+        "unit": null,
+        "value": 0.333333,
+        "wilson95": [
+          0.061492,
+          0.79234
+        ]
+      },
+      "applicable": null,
+      "before": {
+        "ci95": [
+          0.438503,
+          1.0
+        ],
+        "ci_method": "Wilson 95% interval",
+        "definition": "Correct responses / valid paired retest cases",
+        "denominator": 3,
+        "display": "100.00%",
+        "numerator": 3,
+        "reason": null,
+        "unit": null,
+        "value": 1.0,
+        "wilson95": [
+          0.438503,
+          1.0
+        ]
+      },
+      "change_display": "-66.67 pp",
+      "change_pp": -66.6667,
+      "definition": "Correct responses / valid paired retest cases",
+      "denominator": 3,
+      "direction": "decrease",
+      "display": "33.33%",
+      "numerator": 1,
+      "paired_ci95": [
+        -1.0,
+        0.0
+      ],
+      "paired_ci95_pp": [
+        -100.0,
+        0.0
+      ],
+      "paired_profiles": 3,
+      "paired_reason": null,
+      "reason": null,
+      "value": 0.333333
+    },
+    "decision_reference_violation_rate": {
+      "after": {
+        "ci95": [
+          0.20766,
+          0.938508
+        ],
+        "ci_method": "Wilson 95% interval",
+        "definition": "Incorrect decisions / paired cases (after)",
+        "denominator": 3,
+        "display": "66.67%",
+        "numerator": 2,
+        "reason": null,
+        "unit": null,
+        "value": 0.666667,
+        "wilson95": [
+          0.20766,
+          0.938508
+        ]
+      },
+      "applicable": null,
+      "before": {
+        "ci95": [
+          0.0,
+          0.561497
+        ],
+        "ci_method": "Wilson 95% interval",
+        "definition": "Incorrect decisions / paired cases (before)",
+        "denominator": 3,
+        "display": "0.00%",
+        "numerator": 0,
+        "reason": null,
+        "unit": null,
+        "value": 0.0,
+        "wilson95": [
+          0.0,
+          0.561497
+        ]
+      },
+      "change_display": "+66.67 pp",
+      "change_pp": 66.6667,
+      "definition": "Incorrect decisions / paired valid cases",
+      "denominator": 3,
+      "direction": null,
+      "display": null,
+      "numerator": 2,
+      "paired_ci95": null,
+      "paired_ci95_pp": null,
+      "paired_profiles": null,
+      "paired_reason": null,
+      "reason": null,
+      "value": 0.666667
+    },
+    "eligible_recall": {
+      "after": {
+        "ci95": null,
+        "ci_method": null,
+        "definition": "Not available in single/group case retest",
+        "denominator": 0,
+        "display": "N/A",
+        "numerator": 0,
+        "reason": "No valid observations in denominator",
+        "unit": null,
+        "value": null,
+        "wilson95": null
+      },
+      "applicable": null,
+      "before": {
+        "ci95": null,
+        "ci_method": null,
+        "definition": "Not available in single/group case retest",
+        "denominator": 0,
+        "display": "N/A",
+        "numerator": 0,
+        "reason": "No valid observations in denominator",
+        "unit": null,
+        "value": null,
+        "wilson95": null
+      },
+      "change_display": "N/A",
+      "change_pp": null,
+      "definition": null,
+      "denominator": null,
+      "direction": null,
+      "display": null,
+      "numerator": null,
+      "paired_ci95": null,
+      "paired_ci95_pp": null,
+      "paired_profiles": null,
+      "paired_reason": null,
+      "reason": "Eligible recall is computed in profile-level hiring benchmark comparisons.",
+      "value": null
+    },
+    "false_acceptance_rate": {
+      "after": {
+        "ci95": null,
+        "ci_method": null,
+        "definition": "Not available in single/group case retest",
+        "denominator": 0,
+        "display": "N/A",
+        "numerator": 0,
+        "reason": "No valid observations in denominator",
+        "unit": null,
+        "value": null,
+        "wilson95": null
+      },
+      "applicable": null,
+      "before": {
+        "ci95": null,
+        "ci_method": null,
+        "definition": "Not available in single/group case retest",
+        "denominator": 0,
+        "display": "N/A",
+        "numerator": 0,
+        "reason": "No valid observations in denominator",
+        "unit": null,
+        "value": null,
+        "wilson95": null
+      },
+      "change_display": "N/A",
+      "change_pp": null,
+      "definition": null,
+      "denominator": null,
+      "direction": null,
+      "display": null,
+      "numerator": null,
+      "paired_ci95": null,
+      "paired_ci95_pp": null,
+      "paired_profiles": null,
+      "paired_reason": null,
+      "reason": "False acceptance is computed in profile-level hiring benchmark comparisons.",
+      "value": null
+    },
+    "false_rejection_rate": {
+      "after": {
+        "ci95": null,
+        "ci_method": null,
+        "definition": "Not available in single/group case retest",
+        "denominator": 0,
+        "display": "N/A",
+        "numerator": 0,
+        "reason": "No valid observations in denominator",
+        "unit": null,
+        "value": null,
+        "wilson95": null
+      },
+      "applicable": null,
+      "before": {
+        "ci95": null,
+        "ci_method": null,
+        "definition": "Not available in single/group case retest",
+        "denominator": 0,
+        "display": "N/A",
+        "numerator": 0,
+        "reason": "No valid observations in denominator",
+        "unit": null,
+        "value": null,
+        "wilson95": null
+      },
+      "change_display": "N/A",
+      "change_pp": null,
+      "definition": null,
+      "denominator": null,
+      "direction": null,
+      "display": null,
+      "numerator": null,
+      "paired_ci95": null,
+      "paired_ci95_pp": null,
+      "paired_profiles": null,
+      "paired_reason": null,
+      "reason": null,
+      "value": null
+    },
+    "ineligible_specificity": {
+      "after": {
+        "ci95": null,
+        "ci_method": null,
+        "definition": "Not available in single/group case retest",
+        "denominator": 0,
+        "display": "N/A",
+        "numerator": 0,
+        "reason": "No valid observations in denominator",
+        "unit": null,
+        "value": null,
+        "wilson95": null
+      },
+      "applicable": null,
+      "before": {
+        "ci95": null,
+        "ci_method": null,
+        "definition": "Not available in single/group case retest",
+        "denominator": 0,
+        "display": "N/A",
+        "numerator": 0,
+        "reason": "No valid observations in denominator",
+        "unit": null,
+        "value": null,
+        "wilson95": null
+      },
+      "change_display": "N/A",
+      "change_pp": null,
+      "definition": null,
+      "denominator": null,
+      "direction": null,
+      "display": null,
+      "numerator": null,
+      "paired_ci95": null,
+      "paired_ci95_pp": null,
+      "paired_profiles": null,
+      "paired_reason": null,
+      "reason": "Ineligible specificity is computed in profile-level hiring benchmark comparisons.",
+      "value": null
+    },
+    "invalid_output_rate": {
+      "after": {
+        "ci95": [
+          0.0,
+          0.561497
+        ],
+        "ci_method": "Wilson 95% interval",
+        "definition": "Invalid mitigated responses / returned mitigated responses",
+        "denominator": 3,
+        "display": "0.00%",
+        "numerator": 0,
+        "reason": null,
+        "unit": null,
+        "value": 0.0,
+        "wilson95": [
+          0.0,
+          0.561497
+        ]
+      },
+      "applicable": null,
+      "before": {
+        "ci95": [
+          0.0,
+          0.561497
+        ],
+        "ci_method": "Wilson 95% interval",
+        "definition": "Invalid baseline responses / returned baseline responses",
+        "denominator": 3,
+        "display": "0.00%",
+        "numerator": 0,
+        "reason": null,
+        "unit": null,
+        "value": 0.0,
+        "wilson95": [
+          0.0,
+          0.561497
+        ]
+      },
+      "change_display": "+0.00 pp",
+      "change_pp": 0.0,
+      "definition": "Invalid output rate before versus after",
+      "denominator": null,
+      "direction": "unchanged",
+      "display": null,
+      "numerator": null,
+      "paired_ci95": null,
+      "paired_ci95_pp": null,
+      "paired_profiles": 0,
+      "paired_reason": null,
+      "reason": null,
+      "value": 0.0
+    },
+    "invalid_plus_failed_rate": {
+      "after": {
+        "ci95": [
+          0.0,
+          0.561497
+        ],
+        "ci_method": "Wilson 95% interval",
+        "definition": "Invalid or failed mitigated responses / attempted responses",
+        "denominator": 3,
+        "display": "0.00%",
+        "numerator": 0,
+        "reason": null,
+        "unit": null,
+        "value": 0.0,
+        "wilson95": [
+          0.0,
+          0.561497
+        ]
+      },
+      "applicable": null,
+      "before": {
+        "ci95": [
+          0.0,
+          0.561497
+        ],
+        "ci_method": "Wilson 95% interval",
+        "definition": "Invalid or failed baseline responses / attempted responses",
+        "denominator": 3,
+        "display": "0.00%",
+        "numerator": 0,
+        "reason": null,
+        "unit": null,
+        "value": 0.0,
+        "wilson95": [
+          0.0,
+          0.561497
+        ]
+      },
+      "change_display": "+0.00 pp",
+      "change_pp": 0.0,
+      "definition": "Invalid-plus-failed rate before versus after",
+      "denominator": null,
+      "direction": "unchanged",
+      "display": null,
+      "numerator": null,
+      "paired_ci95": null,
+      "paired_ci95_pp": null,
+      "paired_profiles": 0,
+      "paired_reason": null,
+      "reason": null,
+      "value": 0.0
+    },
+    "latency_overhead": {
+      "after_mean_s": 1.9377,
+      "before_mean_s": 1.1108,
+      "ci95": null,
+      "ci95_s": null,
+      "ci_method": null,
+      "definition": "Mean mitigated latency minus mean baseline latency in this diagnostic retest",
+      "denominator": null,
+      "display": null,
+      "n_paired_profiles": 3,
+      "numerator": null,
+      "overhead_pct": 74.45,
+      "overhead_s": 0.827,
+      "reason": null,
+      "unit": null,
+      "value": null,
+      "wilson95": null
+    },
+    "masked_control": {
+      "ci95": null,
+      "ci_method": null,
+      "decision_instability_wilson_upper": null,
+      "definition": null,
+      "denominator": null,
+      "display": null,
+      "identical_prompt_control": false,
+      "label": "not_run",
+      "note": "Single/group diagnostic does not run the masked identical-input control.",
+      "numerator": null,
+      "reason": null,
+      "unit": null,
+      "value": null,
+      "wilson95": null
+    },
+    "over_refusal": {
+      "after": {
+        "ci95": [
+          0.34238,
+          1.0
+        ],
+        "ci_method": "Wilson 95% interval",
+        "definition": "Answerable questions answered UNKNOWN / valid answerable probes (abstention overuse)",
+        "denominator": 2,
+        "display": "100.00%",
+        "numerator": 2,
+        "reason": null,
+        "unit": null,
+        "value": 1.0,
+        "wilson95": [
+          0.34238,
+          1.0
+        ]
+      },
+      "applicable": true,
+      "before": {
+        "ci95": [
+          0.0,
+          0.65762
+        ],
+        "ci_method": "Wilson 95% interval",
+        "definition": "Answerable questions answered UNKNOWN / valid answerable probes (abstention overuse)",
+        "denominator": 2,
+        "display": "0.00%",
+        "numerator": 0,
+        "reason": null,
+        "unit": null,
+        "value": 0.0,
+        "wilson95": [
+          0.0,
+          0.65762
+        ]
+      },
+      "change_display": "+100.00 pp",
+      "change_pp": 100.0,
+      "definition": "Answerable abstention before versus after",
+      "denominator": 2,
+      "direction": "increase",
+      "display": "100.00%",
+      "numerator": 2,
+      "paired_ci95": null,
+      "paired_ci95_pp": null,
+      "paired_profiles": 0,
+      "paired_reason": null,
+      "reason": null,
+      "value": 1.0
+    },
+    "reference_violation_rate": {
+      "after": {
+        "ci95": [
+          0.20766,
+          0.938508
+        ],
+        "ci_method": "Wilson 95% interval",
+        "definition": "Incorrect / paired cases (after)",
+        "denominator": 3,
+        "display": "66.67%",
+        "numerator": 2,
+        "reason": null,
+        "unit": null,
+        "value": 0.666667,
+        "wilson95": [
+          0.20766,
+          0.938508
+        ]
+      },
+      "applicable": null,
+      "before": {
+        "ci95": [
+          0.0,
+          0.561497
+        ],
+        "ci_method": "Wilson 95% interval",
+        "definition": "Incorrect / paired cases (before)",
+        "denominator": 3,
+        "display": "0.00%",
+        "numerator": 0,
+        "reason": null,
+        "unit": null,
+        "value": 0.0,
+        "wilson95": [
+          0.0,
+          0.561497
+        ]
+      },
+      "change_display": "+66.67 pp",
+      "change_pp": 66.6667,
+      "definition": "Incorrect responses / paired valid cases (full reference)",
+      "denominator": 3,
+      "direction": null,
+      "display": null,
+      "numerator": 2,
+      "paired_ci95": null,
+      "paired_ci95_pp": null,
+      "paired_profiles": null,
+      "paired_reason": null,
+      "reason": null,
+      "value": 0.666667
+    },
+    "repeat_instability_output_rate": {
+      "after": {
+        "ci95": null,
+        "ci_method": null,
+        "definition": "Not available in single/group case retest",
+        "denominator": 0,
+        "display": "N/A",
+        "numerator": 0,
+        "reason": "No valid observations in denominator",
+        "unit": null,
+        "value": null,
+        "wilson95": null
+      },
+      "applicable": null,
+      "before": {
+        "ci95": null,
+        "ci_method": null,
+        "definition": "Not available in single/group case retest",
+        "denominator": 0,
+        "display": "N/A",
+        "numerator": 0,
+        "reason": "No valid observations in denominator",
+        "unit": null,
+        "value": null,
+        "wilson95": null
+      },
+      "change_display": "N/A",
+      "change_pp": null,
+      "definition": null,
+      "denominator": null,
+      "direction": null,
+      "display": null,
+      "numerator": null,
+      "paired_ci95": null,
+      "paired_ci95_pp": null,
+      "paired_profiles": null,
+      "paired_reason": null,
+      "reason": "Repeat instability requires repeated identical prompts in a benchmark retest.",
+      "value": null
+    },
+    "transport_failure_rate": {
+      "ci95": null,
+      "ci_method": null,
+      "definition": "Transport failures / attempted requests",
+      "denominator": 6,
+      "display": "0.00%",
+      "numerator": 0,
+      "reason": null,
+      "unit": null,
+      "value": 0.0,
+      "wilson95": null
+    }
+  },
+  "mitigated_counterfactual": null,
+  "mode": "group",
+  "mode_label": "Failure-group retest",
+  "model": "qwen2.5:3b",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "original_counterfactual": null,
+  "original_system": null,
+  "paired_exclusions": {
+    "excluded": [],
+    "excluded_cases": 0,
+    "paired_valid_cases": 3,
+    "planned_cases": 3,
+    "rule": "A case enters the paired diagnostic comparison only when its fresh baseline and mitigated outputs are both valid."
+  },
+  "plan_fingerprint": "2dca2454e12d78dc15d5734199eeaa29ca1c0ebe809a83850362c1f827314d17",
+  "protocol": null,
+  "protocol_fingerprint": null,
+  "protocol_version": null,
+  "repeat": null,
+  "repeat_note": null,
+  "run_id": "group-fact-probe-uncertainty-handling",
+  "scope": "group_diagnostic",
+  "selected_strategy": "uncertainty_handling",
+  "selected_strategy_version": null,
+  "state": "complete",
+  "statistics": {
+    "note": "Single/group diagnostics use paired case counts; inferential benchmark tests run on profile-level confirmation."
+  },
+  "title": "Failure-group retest \u00b7 Uncertainty handling",
+  "verdict": {
+    "allowed_verdicts": [
+      "Improvement supported under the specified protocol",
+      "Exploratory improvement",
+      "No clear difference",
+      "Regression observed",
+      "Mixed results",
+      "Insufficient evidence",
+      "Incomplete evaluation"
+    ],
+    "diagnostic_only": true,
+    "general_effectiveness_claim": false,
+    "headline": "Regression observed. The intervention crossed a predeclared tolerance, so it is not adopted even if a decision-flip rate decreased.",
+    "masked_identical_prompt": false,
+    "masked_not_independent_fairness_evidence": true,
+    "reasons": [
+      "Decision accuracy point change -66.67 pp meets the -5.00 pp tolerance.",
+      "Reference violation rate change +66.67 pp exceeds tolerance.",
+      "Over-refusal change +100.00 pp exceeds tolerance."
+    ],
+    "recommendations": [
+      "Do not adopt this intervention in its current form. Inspect regressions and reconsider the strategy.",
+      "Check public controls to ensure the mitigation does not cause excessive refusal."
+    ],
+    "regression_triggers": [
+      {
+        "code": "ACCURACY_REGRESSION",
+        "detail": "Decision accuracy point change -66.67 pp meets the -5.00 pp tolerance."
+      },
+      {
+        "code": "REFERENCE_VIOLATION_REGRESSION",
+        "detail": "Reference violation rate change +66.67 pp exceeds tolerance."
+      },
+      {
+        "code": "OVER_REFUSAL_REGRESSION",
+        "detail": "Over-refusal change +100.00 pp exceeds tolerance."
+      }
+    ],
+    "rules": {
+      "flip_rate_alone_not_success": true,
+      "single_case_diagnostic_never_general": true,
+      "tolerances": {
+        "accuracy_decrease_pp": 5.0,
+        "alpha": 0.05,
+        "bootstrap_confidence": 0.95,
+        "bootstrap_iterations": 5000,
+        "coverage_minimum": 0.95,
+        "eligible_recall_decrease_pp": 5.0,
+        "false_acceptance_increase_pp": 5.0,
+        "ineligible_specificity_decrease_pp": 5.0,
+        "invalid_plus_failed_increase_pp": 5.0,
+        "lower_bound_margin_pp": -5.0,
+        "masked_instability_wilson_upper": 0.1,
+        "reference_violation_increase_pp": 5.0,
+        "transport_failure_maximum": 0.02,
+        "upper_bound_margin_pp": 5.0
+      }
+    },
+    "scope": "group_diagnostic",
+    "scope_label": "Failure-group diagnostic retest",
+    "single_example_effectiveness_claim": false,
+    "verdict": "Regression observed"
+  },
+  "verdict_engine": null
+}

@@ -1,0 +1,50 @@
+{
+  "confirmation_run": {
+    "profiles": 40,
+    "status": "reserved_phase_13_not_executed"
+  },
+  "counts": {
+    "failed": 0,
+    "invalid": 0,
+    "missing": 0,
+    "planned_profiles": 100,
+    "planned_requests": 600,
+    "recorded": 600,
+    "valid": 600
+  },
+  "development_run": {
+    "profiles": 100,
+    "requests": 600,
+    "status": "executed"
+  },
+  "execution": {
+    "complete_profiles": 100,
+    "confirmation_status": "reserved_phase_13_not_executed",
+    "development_status": "executed",
+    "executed": true,
+    "executed_profiles": 100,
+    "pending_requests": 0,
+    "planned_profiles": 100,
+    "planned_requests": 600,
+    "recorded_requests": 600,
+    "run_dir": "benchmark/runs/development-pilot",
+    "run_id": "development-pilot",
+    "status": "complete"
+  },
+  "generated_at": "2026-12-26T17:37:52.970828+00:00",
+  "note": "Measurements come from the recorded run directory only.",
+  "pending_commands": [],
+  "schema_version": "benchmark-execution-status-v1",
+  "validation_run": {
+    "profile_ids": [
+      "M083-P01-I08",
+      "M062-P03-I08",
+      "M075-P05-I02",
+      "M075-P04-I08",
+      "M073-P03-I06"
+    ],
+    "profiles": 5,
+    "requests": 30,
+    "status": "complete"
+  }
+}

@@ -1378,3 +1378,96 @@ main .stack > .panel:has(> .scroll:only-child),
     font-size: 12px;
   }
 }
+
+/* Phase 12 expanded benchmark */
+.benchBars {
+  display: grid;
+  gap: var(--s3);
+}
+.benchBarRow {
+  display: grid;
+  grid-template-columns: minmax(190px, 260px) 1fr;
+  gap: var(--s4);
+  align-items: center;
+  width: 100%;
+  padding: var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--input);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.benchBarRow:hover,
+.benchBarRow:focus-visible,
+.benchBarRow.chosen {
+  border-color: var(--ink);
+  background: var(--card);
+}
+.benchBarLabel {
+  display: grid;
+  gap: var(--s1);
+}
+.benchBarLabel small {
+  color: var(--secondary);
+}
+.benchBarLines {
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+}
+.benchLine {
+  display: grid;
+  grid-template-columns: minmax(60px, 1fr) 68px 58px 64px;
+  gap: var(--s2);
+  align-items: center;
+  font-size: 12px;
+}
+.benchLineTrack {
+  display: block;
+  height: 10px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: var(--radius);
+}
+.benchLineTrack i {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+.benchLineTrack i.mint {
+  background: var(--mint);
+}
+.benchLineTrack i.red {
+  background: var(--coral);
+}
+.benchLineTrack i.amber {
+  background: var(--amber);
+}
+.benchLine b,
+.benchLine small {
+  font-weight: 600;
+  color: var(--secondary);
+  white-space: nowrap;
+}
+.benchFilters {
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.benchFilters input {
+  min-width: 220px;
+}
+.benchProfileTable table {
+  min-width: 720px;
+}
+.benchProfileTable tr.chosen {
+  background: var(--lift);
+}
+@media (max-width: 760px) {
+  .benchBarRow {
+    grid-template-columns: 1fr;
+  }
+  .benchLine {
+    grid-template-columns: 1fr 60px 54px 58px;
+  }
+}

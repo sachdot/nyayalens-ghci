@@ -59,6 +59,11 @@ class Model(BaseModel):
     available: bool
     last_verified: str | None
     completed: int
+    parameter_size: str | None = None
+    quantization_level: str | None = None
+    family: str | None = None
+    format: str | None = None
+    capabilities: list[str] | None = None
 
 
 class Progress(BaseModel):
@@ -204,3 +209,9 @@ class Comparison(BaseModel):
 class Reports(BaseModel):
     source: Source
     formats: list[str]
+
+
+class RepairRetestRequest(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid", str_strip_whitespace=True)
+    case_id: str = Field(min_length=1, max_length=160)
+    strategy: str = Field(min_length=1, max_length=80)

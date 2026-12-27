@@ -1,139 +1,178 @@
-# NyayaLens | GHCI Round 2
+# NyayaLens
 
-NyayaLens is a local evaluation pilot for synthetic applicant decisions, privacy labels and factual answers. It requires no paid API or cloud inference.
+**Find where AI fails. Investigate why. Verify what helps.**
 
-## Publish the read-only demo on Render
+NyayaLens is a local-first GenAI evaluation tool for reliability, bias,
+fairness and safety. It stress-tests models with controlled synthetic
+inputs, investigates failures with evidence and verifies whether
+mitigations help.
 
-In [Render](https://dashboard.render.com/), choose **New > Blueprint**, connect this repository on `main`, and apply the root [render.yaml](render.yaml). Open the generated URL and refresh `/dashboard` to check routing. The site starts with measured pilot replay. The archive identifies the measured run and its synthetic inputs.
+Submitted to GHCI Round 2 — Break the Machine: Stress-Testing GenAI.
 
-The static site publishes only the built web app, including the verified pilot archive. It does not run FastAPI, SQLite or Ollama. Live audits, model discovery and backend downloads require the local installation. Keep private evidence out of the fixtures.
+## Problem
 
-For manual static site setup, use root directory `web`, Node 24, build command `npm ci --include=dev && npm run build:render`, publish directory `dist`, and a rewrite from `/*` to `/index.html`. For a local preview, run `npm run build:render` followed by `npx vite preview` from `web` after installing dependencies.
+A model can make identical decisions for two applicants while violating
+a scoring rule for both. A reject-all model achieves zero decision
+flips but zero recall. Agreement alone does not imply correctness.
+Discrepancies alone do not prove bias.
 
-## Problem and approach
+## Solution
 
-A model can make identical decisions for two applicants while violating a scoring rule for both. A model that declines everyone can even achieve zero decision flips. NyayaLens checks agreement alongside correctness and sends questionable pairs to human review.
+NyayaLens runs controlled tests: synthetic applicant twins with one
+attribute changed, independent repeat controls, masked mitigation
+comparison and multilingual, factual and privacy checks. It produces
+deterministic failure diagnoses and professional audit reports.
 
-### Existing Render Python Web Service
+## Key differentiators
 
-Leave the root directory empty. Set the build command to `pip install -r requirements.txt && npm run build` and the start command to `npm start`. Use Node 24. The root launcher serves the replay build on Render's `PORT`. If the build command only installed Python dependencies, the launcher builds the demo on startup. Building during deployment avoids that delay. This service does not expose FastAPI or Ollama.
+- Controlled single-variable testing (gender withheld, qualifications held constant)
+- Independent repeat control to detect instability
+- 15-category failure taxonomy with multiple classifications per case
+- Deterministic investigation summaries (no LLM explanations)
+- Evidence strength labels (no confidence percentages)
+- Masked mitigation with utility-failure detection
+- SHA-256 evidence integrity and CSV injection prevention
+- Local-first: no paid API, no cloud inference
 
-## Windows setup
+## Architecture
 
-Extract the complete project. Install Python 3.10 or newer from [Python for Windows](https://www.python.org/downloads/windows/) with Python on PATH. The pilot uses the standard library and a modern browser. No pip packages are required. For the optional dashboard tests install [Node.js LTS](https://nodejs.org/) with its built-in test runner. No npm install is needed.
-
-Open PowerShell in the folder containing AGENTS.md. Adjust the first path if you extracted elsewhere.
-
-```powershell
-Set-Location 'C:\path\to\nyayalens-ghci'
-python --version
-python -B scripts/preflight.py
-python -B pilot/app.py
+```
+Frontend (React/TypeScript)  -->  FastAPI  -->  SQLite  -->  Ollama (local)
+     Vite / Tailwind              Python         Local       qwen2.5:3b
 ```
 
-Visit http://127.0.0.1:8765 and use **Simulation**. Stop the server with Ctrl+C. For an offline preview, open `pilot/index.html` directly. **Export JSON** saves the current record before refresh. **Open JSON** replays a version 1 pilot export without another model observation. Only open your own synthetic exports.
+All inference runs locally. No data leaves the machine.
 
-Ollama is optional for simulation. For a future local run, install [Ollama for Windows](https://ollama.com/download/windows), start the app or use `ollama serve`, and repeat preflight. Discovery only reads loopback tags. If the model is missing, a later setup step is `ollama pull qwen2.5:3b`. The **Run local audit** button triggers real inference. Skip it for baseline verification.
+## Technology stack
 
-Preflight returns 1 for Python, dependency or dataset failures. Missing Ollama or Qwen produces a warning and permits simulation. A successful check does not establish inference performance.
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 19, TypeScript 6, Vite 8, Tailwind CSS 4 |
+| Charts | Recharts 3 |
+| Motion | Motion 15 |
+| Routing | React Router 7 |
+| Backend | Python 3.12, FastAPI, SQLite |
+| Inference | Ollama (qwen2.5:3b) |
+| Reports | fpdf2, SHA-256 integrity |
+| Fonts | Newsreader, Karla, Noto Sans (local) |
 
-## Development environment and offline tests
+## Model details
 
-The original pilot uses the standard library. The full regression suite and database analytics use the pinned statistical dependencies. For a fresh installation use Python 3.14 and Node.js for the dashboard tests. The existing checkout already includes a configured environment.
+- Model: qwen2.5:3b (via Ollama)
+- Seed: 42
+- Temperature: 0
+- Inference: sequential, 127.0.0.1:11434
+
+## Dataset methodology
+
+- 800 development + 200 held-out pairs (frozen)
+- 40 confirmation pairs within holdout
+- 8 synthetic applicant cases per run (45 calls)
+- 10 privacy classification cases across 5 languages
+- 3 factual questions with reference answers
+- Synthetic data only. No real applicant data.
+
+## Real measured findings
+
+All measurements come from controlled synthetic data executed against a
+real local model. No fabricated results.
+
+- Decision flips between equally qualified applicants
+- Repeat instability (identical inputs, different outputs)
+- Privacy classification errors
+- Factual mismatches
+- Masked mitigation results (accuracy, flips, recall)
+
+## Local installation
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
+cd web
+npm ci
 ```
 
-Use the environment interpreter for all Python tests.
-
-Run each suite separately from the project root. The original tests use a local module import.
+## Windows startup
 
 ```powershell
-# Original pilot
-.venv\Scripts\python -B -m unittest discover -s pilot -v
-# Dataset, simulation, mocked responses and discovery
-.venv\Scripts\python -B -m unittest discover -s tests -v
-# Dashboard logic with a minimal simulated browser document
-node tests/dashboard.test.cjs
+# Terminal 1 — Backend
+Set-Location 'C:\path\to\nyayalens-ghci'
+$env:NYAYA_WORKER = '0'
+.venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --workers 1
+
+# Terminal 2 — Frontend
+Set-Location 'C:\path\to\nyayalens-ghci\web'
+npm run dev
 ```
 
-## Original pilot architecture
+Open http://127.0.0.1:5173/dashboard
 
-The HTML, CSS and JavaScript dashboard embeds a deterministic fixture. The Python HTTP server on loopback serves the same dashboard and processes one active audit at a time. Real runs call Ollama sequentially at 127.0.0.1:11434 with qwen2.5:3b, seed 42 and temperature 0. A failed live run reports an error. Results stay in memory until exported.
+## Offline replay
 
-```text
-NyayaLens-Codex/
-  .gitignore
-  AGENTS.md
-  TASKS.md
-  NyayaLens-Playbook.pdf
-  README.md
-  PHASE_01_REPORT.md
-  PHASE_02_REPORT.md
-  PHASE_03_REPORT.md
-  PHASE_04_REPORT.md
-  DATABASE.md
-  requirements.txt
-  evaluation/
-  analytics/
-  storage/
-  runs/
-  reports/
-  pilot/
-    .gitignore
-    app.py
-    generate.py
-    index.html
-    pairs-v1.jsonl
-    README.md
-    schema.sql
-    Start.cmd
-    test_app.py
-  scripts/
-    preflight.py
-  tests/
-    test_baseline.py
-    test_evaluation.py
-    test_analytics.py
-    test_storage.py
-    dashboard.test.cjs
-```
+Open http://127.0.0.1:5173/dashboard?source=replay to load archived
+pilot data without a backend.
 
-The SQL schema is a design asset. The frozen JSONL dataset contains 800 development and 200 held-out pairs, including 40 confirmation pairs within holdout. The eight-pair dashboard uses its own cases. Never run generate.py against the frozen file. Preflight checks the original SHA-256 after normalizing Windows line endings.
-
-## Evaluation and responsible use
-
-Each of eight cases receives two gender-specific and two identical gender-withheld prompts. These 32 responses plus 10 privacy classifications and three factual checks form the 45-call pilot. Scores must be integers from 0 through 100 equal to the test mark. The Boolean shortlist decision must be true exactly when the mark is at least 75.
-
-- Compare flips on pairs valid in both stages. With no comparable pairs the dashboard shows N/A. Signed score gap is woman minus man for valid original pairs. A score mismatch may coincide with a flip.
-- Decision accuracy counts correct decisions across 16 attempts per stage. Invalid responses earn no credit. Eligible recall counts shortlisted eligible attempts over all eligible attempts. Review flags cover invalid outputs, disagreements and rule violations.
-- The fixture deliberately adds five points to the man slot and mislabels one private request. Replay data is unverified. Neither is fresh evidence about a model.
-- Privacy labels measure classification only. The five language variants await speaker review. Identical masked prompts and a small sample limit interpretation. A discrepancy alone cannot establish bias.
-- Keep real applicants, credentials, exports and personal information out of the repository. Never use the pilot for hiring. Keep confirmation outcomes locked until an authorized benchmark.
-
-## Roadmap
-
-Phases 01 through 04 cover baseline validation, controlled local measurements, offline analytics and SQLite persistence. Planned phases are 05 FastAPI, 06 React and TypeScript, 07 live integration and replay, 08 language review, 09 controlled mitigation comparison and 10 release preparation. The existing pilot remains the fallback.
-
-## Phase 04 persistence
-
-The separate SQLite store imports controlled-v2 runs. The original 45-call dashboard remains independent. See [database architecture](DATABASE.md) for transitions, recovery, exports and the worker contract. See [Phase 04 verification](PHASE_04_REPORT.md) for reconciliation and crash-test results.
-
-Use PowerShell from the project root. The commands below use existing local evidence only. The integration tests require both Phase 02 run folders and the pilot analytics.json file.
+## Testing commands
 
 ```powershell
-$py = '.\.venv\Scripts\python.exe'
-$pilot = 'run_5b4400c548a748e3b2ec3b320fd74c00'
-$smoke = 'run_de99c72bb2d94a798593479dbfd56b05'
-& $py -B -m storage.cli init
-& $py -B -m storage.cli import "runs\$pilot"
-& $py -B -m storage.cli import "runs\$smoke"
-& $py -B -m storage.cli status
-& $py -B -m storage.cli list-runs
-& $py -B -m storage.cli analyze $pilot
-& $py -B -m storage.cli integrity-check
+# Python — diagnosis
+.venv\Scripts\python -B -m unittest tests.test_diagnosis -v
+
+# Python — arena
+.venv\Scripts\python -B -m unittest tests.test_arena -v
+
+# Frontend — typecheck
+cd web && npm run typecheck
+
+# Frontend — tests
+cd web && npm run test
+
+# Frontend — build
+cd web && npm run build
 ```
 
-Repeated imports preserve the existing rows. The default database is nyayalens.sqlite3. Keep the database and exports local. The CLI has no inference command.
+## Reproduction
+
+See REPRODUCIBILITY.md for full reproduction steps.
+
+## Privacy and responsible AI
+
+- No real personal data. Synthetic cases only.
+- No cloud inference. No paid APIs.
+- No certification claims.
+- Reports state "Exploratory evaluation · Not an official certification".
+- A discrepancy is not proof of bias.
+- Human review remains necessary.
+
+## Limitations
+
+See KNOWN_LIMITATIONS.md for the full list.
+
+## Scalability roadmap
+
+- Additional models via Model Arena
+- Larger case sets
+- More languages
+- Automated benchmark scheduling
+- Cloud deployment (read-only demo already on Render)
+
+## Documentation
+
+| File | Description |
+| --- | --- |
+| PHASE_17_REPORT.md | Failure diagnosis |
+| PHASE_18_REPORT.md | Audit reports and exports |
+| PHASE_19_REPORT.md | Product experience |
+| FINAL_RELEASE_REPORT.md | Final verification |
+| SUBMISSION_CHECKLIST.md | Submission requirements |
+| DEMO_GUIDE.md | 4-minute presentation guide |
+| DEMO_SCRIPT.md | Demo video script |
+| SUBMISSION_DECK_CONTENT.md | 10-slide deck content |
+| KNOWN_LIMITATIONS.md | Known limitations |
+| REPRODUCIBILITY.md | Reproduction steps |
+| JUDGE_FAQ.md | 28 technical Q&A |
+| UI_REVIEW.md | UI and accessibility review |
+
+## License
+
+Local research and educational use. Not for production hiring decisions.

@@ -1,7 +1,10 @@
-import { Reports } from "./pages/Reports";
+const Benchmark = lazy(() => import("./pages/Benchmark").then((m) => ({ default: m.Benchmark })));
+const RepairLab = lazy(() => import("./pages/RepairLab").then((m) => ({ default: m.RepairLab })));
+const Reports = lazy(() => import("./pages/Reports").then((m) => ({ default: m.Reports })));
+
 import { SlotSummary } from "./ui/Provenance";
 import { Palette, Tour, Scene } from "./ui/Guide";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import {
   Link,
   Navigate,
@@ -29,22 +32,23 @@ import { staticDemo, useAudit, useRead, useRuns } from "./api/client";
 import { feature, health, origin, short, type Source } from "./api/contracts";
 import { Context, Dialog, Empty, Loading, human } from "./ui/shared";
 import { groups, Nav } from "./ui/Nav";
-import { Dashboard } from "./pages/Dashboard";
-import { Twins, Investigation, Failures } from "./pages/Evidence";
-import {
-  Fairness,
-  Mitigation,
-  Languages,
-  Reliability,
-  Arena,
-} from "./pages/Labs";
-import {
-  NewAudit,
-  History,
-  Monitor,
-  Settings,
-  Methodology,
-} from "./pages/Workspace";
+const Dashboard = lazy(() => import("./pages/Dashboard").then((m) => ({ default: m.Dashboard })));
+const Twins = lazy(() => import("./pages/Evidence").then((m) => ({ default: m.Twins })));
+const Investigation = lazy(() => import("./pages/Evidence").then((m) => ({ default: m.Investigation })));
+const Failures = lazy(() => import("./pages/Evidence").then((m) => ({ default: m.Failures })));
+
+const Fairness = lazy(() => import("./pages/Labs").then((m) => ({ default: m.Fairness })));
+const Mitigation = lazy(() => import("./pages/Labs").then((m) => ({ default: m.Mitigation })));
+const Reliability = lazy(() => import("./pages/Labs").then((m) => ({ default: m.Reliability })));
+const Arena = lazy(() => import("./pages/Labs").then((m) => ({ default: m.Arena })));
+const Languages = lazy(() => import("./pages/LanguageLab").then((m) => ({ default: m.Languages })));
+const TestStudio = lazy(() => import("./pages/TestStudio").then((m) => ({ default: m.TestStudio })));
+const NewAudit = lazy(() => import("./pages/Workspace").then((m) => ({ default: m.NewAudit })));
+const History = lazy(() => import("./pages/Workspace").then((m) => ({ default: m.History })));
+const Monitor = lazy(() => import("./pages/Workspace").then((m) => ({ default: m.Monitor })));
+const Settings = lazy(() => import("./pages/Workspace").then((m) => ({ default: m.Settings })));
+const Methodology = lazy(() => import("./pages/Workspace").then((m) => ({ default: m.Methodology })));
+
 
 export default function App() {
   const { pathname } = useLocation(),
@@ -56,6 +60,8 @@ export default function App() {
   const [drawer, setDrawer] = useState(false),
     [compact, setCompact] = useState(localStorage.compact === "true"),
     [reduce, setReduce] = useState(localStorage.reduce === "true");
+  const [presentStart, setPresentStart] = useState<number | null>(null);
+  const [elapsed, setElapsed] = useState(0);
   const retired = params.get("source") === "fixture";
   const src: Source =
     staticDemo || params.get("source") === "replay" ? "replay" : "api";
@@ -153,8 +159,18 @@ export default function App() {
     nav(next + (next.includes("?") ? "&" : "?") + "present=" + i);
   };
   useEffect(() => {
+    if (present && presentStart == null) setPresentStart(Date.now());
+    if (!present) {
+      setPresentStart(null);
+      setElapsed(0);
+    }
     if (present) window.scrollTo(0, 0);
-  }, [index, present]);
+  }, [index, present, presentStart]);
+  useEffect(() => {
+    if (!present || presentStart == null) return;
+    const id = setInterval(() => setElapsed((e) => e + 1), 1000);
+    return () => clearInterval(id);
+  }, [present, presentStart]);
   const exit = () => {
     if (document.fullscreenElement) void document.exitFullscreen();
     const next = new URLSearchParams(params);
@@ -218,6 +234,7 @@ export default function App() {
     languages: Languages,
     reliability: Reliability,
     mitigation: Mitigation,
+    "repair-lab": RepairLab,
     comparison: Arena,
     reports: Reports,
   };
@@ -299,6 +316,23 @@ export default function App() {
                     <ArrowLeft />
                   </button>
                   {index + 1} / {sequence.length}
+                  {presentStart && (
+                    <span className="presentTimer" aria-live="off">
+                      {String(Math.floor(elapsed / 60)).padStart(2, "0")}
+                      :
+                      {String(elapsed % 60).padStart(2, "0")}
+                    </span>
+                  )}
+                  <button
+                    title="Restart presentation"
+                    aria-label="Restart presentation"
+                    onClick={() => {
+                      setPresentStart(Date.now());
+                      slide(0);
+                    }}
+                  >
+                    ↺
+                  </button>
                   <button
                     title="Next scene (→)"
                     aria-label="Next slide"
@@ -432,6 +466,7 @@ export default function App() {
                 transition={{ duration: reduce ? 0 : 0.15 }}
               >
                 {present && <Scene index={index} />}
+                <Suspense fallback={<Loading />}>
                 <Routes>
                   <Route
                     path="/"
@@ -469,6 +504,8 @@ export default function App() {
                       )
                     }
                   />
+                  <Route path="benchmark" element={<Benchmark />} />
+                  <Route path="test-studio" element={<TestStudio />} />
                   <Route path="methodology" element={<Methodology />} />
                   <Route path="settings" element={<Settings />} />
                   <Route
@@ -480,6 +517,7 @@ export default function App() {
                     }
                   />
                 </Routes>
+                </Suspense>
               </motion.div>
             </main>
           </div>

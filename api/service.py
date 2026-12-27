@@ -140,9 +140,25 @@ class Engine:
                          if isinstance(m["name"],str) and isinstance(m["digest"],str)
                          and not m.get("remote_host") and not m.get("remote_model")
                          and not m["name"].lower().endswith(("cloud",":cloud"))}
+            metadata = {}
+            for m in tags:
+                if not isinstance(m, dict):
+                    continue
+                name, sha = m.get("name"), m.get("digest")
+                if not isinstance(name, str) or not isinstance(sha, str):
+                    continue
+                details = m.get("details") if isinstance(m.get("details"), dict) else {}
+                capabilities = m.get("capabilities")
+                metadata[(name, sha)] = {
+                    "parameter_size": details.get("parameter_size") if isinstance(details.get("parameter_size"), str) else None,
+                    "quantization_level": details.get("quantization_level") if isinstance(details.get("quantization_level"), str) else None,
+                    "family": details.get("family") if isinstance(details.get("family"), str) else None,
+                    "format": details.get("format") if isinstance(details.get("format"), str) else None,
+                    "capabilities": [c for c in capabilities if isinstance(c, str)] if isinstance(capabilities, list) else None,
+                }
             online = True
         except (Failure,KeyError,TypeError,OSError):
-            installed,online = {},False
+            installed,online,metadata = {},False,{}
         known = {(name,sha):n for name,sha,n in db.execute("""
             SELECT m.name,m.digest,count(r.id) FROM models m JOIN runs r ON r.model_id=m.id
             WHERE r.origin!='mock' AND r.state='COMPLETED' GROUP BY m.id""")}
@@ -153,7 +169,8 @@ class Engine:
                 self.verified[key] = datetime.now(timezone.utc).isoformat()
             items.append(dict(name=name,digest=sha,tag=name.split(":")[-1],model_id=digest(key),
                               installed=key in installed if online else None,available=key in installed,
-                              size=installed.get(key),last_verified=self.verified.get(key),completed=known.get(key,0)))
+                              size=installed.get(key),last_verified=self.verified.get(key),completed=known.get(key,0),
+                              **metadata.get(key, {})))
         return online,items
 
     def submit(self,db,body,key,parent=None):

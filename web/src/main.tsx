@@ -6,9 +6,14 @@ import "@fontsource-variable/newsreader/standard.css";
 import "@fontsource-variable/newsreader/standard-italic.css";
 import "@fontsource/noto-sans-tamil/tamil-400.css";
 import "@fontsource/noto-sans-devanagari/devanagari-400.css";
+import "@fontsource/noto-sans-telugu/400.css";
+import "@fontsource/noto-sans-kannada/400.css";
+import "@fontsource/noto-sans-malayalam/400.css";
 import "./styles/globals.css";
 import "./styles/refinements.css";
 import "./styles/composition.css";
+import "./styles/repairlab.css";
+import "./styles/languagelab.css";
 import App from "./App";
 const client = new QueryClient({
   defaultOptions: {

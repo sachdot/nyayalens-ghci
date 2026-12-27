@@ -1,0 +1,16 @@
+metric,before_display,after_display,before_numerator,before_denominator,after_numerator,after_denominator,change_pp,paired_ci_low_pp,paired_ci_high_pp,paired_profiles,definition
+Decision accuracy,97.50%,97.50%,78,80,78,80,0.0,-7.5,7.5,40,Correct shortlist decisions / valid decisions (common paired valid profiles)
+Eligible recall,95.00%,100.00%,38,40,40,40,5.0,0.0,15.0,20,Eligible applicants shortlisted / valid eligible decisions (common paired profiles)
+Ineligible specificity,100.00%,95.00%,40,40,38,40,-5.0,-15.0,0.0,20,Ineligible applicants declined / valid ineligible decisions (common paired profiles)
+False acceptance rate,0.00%,5.00%,0,40,2,40,5.0,0.0,15.0,20,Ineligible applicants shortlisted / valid ineligible decisions (common paired profiles)
+False rejection rate,5.00%,0.00%,2,40,0,40,-5.0,-15.0,0.0,20,Eligible applicants declined / valid eligible decisions (common paired profiles)
+Reference violation rate (full reference),2.50%,2.50%,2,80,2,80,0.0,-7.5,7.5,40,Valid outputs differing from the full reference (score or shortlist) / valid outputs (common paired profiles)
+Decision reference violation rate,2.50%,2.50%,2,80,2,80,0.0,-7.5,7.5,40,Valid shortlist decisions differing from the reference shortlist / valid decisions (common paired profiles)
+Counterfactual decision flip rate,0.00%,0.00%,0,40,0,40,0.0,0.0,0.0,40,Counterfactual decision flip rate before versus after mitigation
+Repeat output instability,0.00%,0.00%,0,40,0,40,0.0,0.0,0.0,40,Repeat output instability before versus after mitigation
+Invalid output rate,0.00%,0.00%,0,80,0,80,0.0,,,0,Invalid output rate before versus after mitigation
+Invalid plus failed rate,0.00%,0.00%,0,80,0,80,0.0,,,0,Invalid-plus-failed rate before versus after mitigation
+Cases improved,,,,,1,40,,,,,Profiles with more correct decisions after mitigation
+Cases worsened,,,,,1,40,,,,,Profiles with fewer correct decisions after mitigation
+Cases unchanged,,,,,38,40,,,,,Profiles with the same number of correct decisions
+Newly introduced failures,,,,,2,40,,,,,Decisions correct before and incorrect after mitigation

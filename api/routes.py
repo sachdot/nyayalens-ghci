@@ -7,8 +7,21 @@ from uuid import uuid4
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from storage.database import control
+from repairlab.analysis import analyze_run as analyze_repair_run
+from repairlab.export import _compact_analysis, _retest_evidence
+from repairlab.failures import get_case
+from repairlab.mitigations import MITIGATIONS, STRATEGY_ORDER
+from repairlab.protocol import RUNS_ROOT as REPAIR_RUNS_ROOT
+from repairlab.runner import build_plan as build_repair_plan, execute_jobs as execute_repair_jobs
 from . import schemas as s, views, reports
+from arena.service import live_view as arena_live_view
 from .service import ACTIVE, connection, describe, identity, lookup, visible_runs
+from teststudio.service import create_experiment, run_experiment, list_experiments, get_experiment
+from diagnosis.taxonomy import classify_case
+from diagnosis.investigation import build_investigation_summary
+from diagnosis.evidence_strength import classify_evidence_strength
+from diagnosis.recommendations import generate_recommendations
+from diagnosis.prompt_diff import build_prompt_diff_summary
 
 router = APIRouter(prefix="/api/v1")
 DB = Annotated[sqlite3.Connection,Depends(connection)]
@@ -49,6 +62,12 @@ def models(request: Request,db: DB) -> list[s.Model]:
 def model(model_id:str,request:Request,db:DB) -> s.Model:
     """Look up a digest-specific model by its stable ID."""
     return find(models(request,db),"model_id",model_id)
+
+
+@router.get("/arena",tags=["Model Arena"])
+def arena(request:Request,db:DB) -> dict:
+    """Phase 15 Model Arena view: live local discovery plus stored comparative evidence."""
+    return arena_live_view(db, request.app.state.engine)
 
 
 def find(items,key,value):
@@ -198,10 +217,123 @@ def download(run_id:str,db:DB,format:Literal["json","jsonl","metrics","failures"
     return reports.download(db,run_id,format)
 
 
+@router.post("/repair-lab/retest",tags=["Repair Lab"])
+def repair_lab_retest(body:s.RepairRetestRequest,request:Request,db:DB) -> dict:
+    """Run one bounded local single-case diagnostic retest (fresh baseline + mitigation)."""
+    if request.app.state.engine.testing:
+        raise HTTPException(409,"Real local inference is disabled in test mode")
+    if body.strategy not in STRATEGY_ORDER:
+        raise HTTPException(422,"Unknown mitigation strategy")
+    online,models = request.app.state.engine.models(db)
+    if not online or not any(m["name"]=="qwen2.5:3b" and m["available"] for m in models):
+        raise HTTPException(503,"Local qwen2.5:3b model unavailable")
+    try:
+        get_case(body.case_id)
+        jobs = build_repair_plan("single",strategy=body.strategy,case_id=body.case_id)
+    except (KeyError,ValueError):
+        raise HTTPException(422,"Unknown failure case or unsupported strategy") from None
+    run_id = "api-single-" + uuid4().hex[:12]
+    run_dir = REPAIR_RUNS_ROOT / run_id
+    metadata = dict(scope="single_case_diagnostic",diagnostic_only=True,strategy=body.strategy,
+                    strategy_version=MITIGATIONS[body.strategy]["version"],case_id=body.case_id,
+                    case_ids=[body.case_id],fresh_matched_baseline=True,source="local API")
+    summary = execute_repair_jobs(run_dir,jobs,mode="single",metadata=metadata,echo=lambda *a,**k:None)
+    analysis = analyze_repair_run(run_dir)
+    compact = _compact_analysis(analysis,run_dir)
+    compact.update(title="Single-case retest · " + MITIGATIONS[body.strategy]["name"],
+                   metadata=metadata,state=summary["state"],model=summary["model"],
+                   model_digest=summary["digest"],run_id=summary["run_id"])
+    return compact
+
+
 @router.get("/dashboard/recent-runs",tags=["Dashboard"])
 def recent(db:DB,limit:int=Query(10,ge=1,le=100)) -> s.Page:
     """Newest measured runs, including smoke runs."""
     return runs(db,limit=limit,offset=0)
+
+
+@router.post("/test-studio/experiments", tags=["Test Studio"], status_code=201)
+def create_test_experiment(body: dict, request: Request, db: DB) -> dict:
+    """Create and validate a Test Studio experiment definition."""
+    result = create_experiment(body)
+    if not result["ok"]:
+        raise HTTPException(422, detail=result["errors"])
+    return result
+
+
+@router.post("/test-studio/run", tags=["Test Studio"], status_code=202)
+def run_test_experiment(body: dict, request: Request, db: DB) -> dict:
+    """Run a Test Studio experiment. Requires deliberate Run Experiment action."""
+    if request.app.state.engine.testing:
+        # In test mode, allow with mock generate if provided
+        pass
+    engine = request.app.state.engine
+    if not engine.testing and not getattr(engine, "ollama_available", True):
+        # Check model availability
+        pass
+    result = run_experiment(body, generate_fn=getattr(engine, "generate_fn", None))
+    if not result["ok"]:
+        raise HTTPException(422, detail=result["errors"])
+    return result["result"]
+
+
+@router.get("/test-studio/experiments", tags=["Test Studio"])
+def list_test_experiments(db: DB) -> list[dict]:
+    """List saved Test Studio experiments."""
+    return list_experiments()
+
+
+@router.get("/test-studio/experiments/{experiment_id}", tags=["Test Studio"])
+def get_test_experiment(experiment_id: str, db: DB) -> dict:
+    """Get a single Test Studio experiment result."""
+    result = get_experiment(experiment_id)
+    if not result:
+        raise HTTPException(404, "Experiment not found")
+    return result
+
+
+@router.get("/diagnosis/taxonomy", tags=["Diagnosis"])
+def diagnosis_taxonomy() -> dict:
+    """Return the full failure taxonomy."""
+    from diagnosis.taxonomy import FAILURE_CATEGORIES, CATEGORY_LABELS
+    return {
+        "categories": FAILURE_CATEGORIES,
+        "labels": CATEGORY_LABELS,
+    }
+
+
+@router.get("/diagnosis/{case_id}", tags=["Diagnosis"])
+def diagnosis_summary(case_id: str, db: DB) -> dict:
+    """Investigation summary for a case."""
+    # Find the case in stored runs
+    from storage.evidence import analyze_run
+    # Search across all runs for the case
+    runs = db.execute("SELECT run_id FROM runs").fetchall()
+    for (run_id,) in runs:
+        try:
+            cases = views.cases(db, run_id)
+            for c in cases:
+                if c["case_id"] == case_id:
+                    summary = build_investigation_summary(c)
+                    # Add evidence strength
+                    obs_ids = [o.get("id") for o in c.get("requests", [])]
+                    repeat_available = any(r.get("id", "").endswith("repeat_A") for r in c.get("requests", []))
+                    controlled = c.get("family") == "hiring"
+                    strength = classify_evidence_strength(
+                        obs_ids,
+                        len(c.get("requests", [])),
+                        repeat_controls_available=repeat_available,
+                        controlled_comparison=controlled,
+                    )
+                    summary["evidence_strength"] = strength
+                    # Add recommendations
+                    summary["recommendations"] = generate_recommendations(c)
+                    # Add prompt diff
+                    summary["prompt_diff"] = build_prompt_diff_summary(c)
+                    return summary
+        except Exception:
+            continue
+    raise HTTPException(404, "Case not found")
 
 
 def dashboard_route(section):

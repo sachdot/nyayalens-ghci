@@ -1,0 +1,466 @@
+{
+  "comparison": null,
+  "comparison_available": false,
+  "discovery": {
+    "additional_compatible_models": [],
+    "baseline_compatible": true,
+    "baseline_model": "qwen2.5:3b",
+    "baseline_present": true,
+    "compatible_count": 1,
+    "compatible_models": [
+      "qwen2.5:3b"
+    ],
+    "discovered_at": "2026-12-27T07:23:44.450401+00:00",
+    "error": null,
+    "excluded_remote_models": [],
+    "has_second_compatible_model": false,
+    "models": [
+      {
+        "baseline": true,
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "compatibility_reason": "local_completion_capability_reported",
+        "compatible_for_comparison": true,
+        "context_length": 32768,
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+        "evaluation_compatibility": "compatible",
+        "family": "qwen2",
+        "format": "gguf",
+        "identifier": "qwen2.5:3b",
+        "last_measured_audit": {
+          "basis": "Latest completed measured audit with the same model name and digest. Historical suites are not merged into the Phase 15 comparative results.",
+          "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+          "matching_audits": 4,
+          "model": "qwen2.5:3b",
+          "origin": "local file evidence",
+          "run_id": "phase14-disclosure-v1",
+          "source": "multilingual/runs/phase14-disclosure-v1/run.json",
+          "started": "2026-12-27T05:59:13.443602+00:00",
+          "state": "completed",
+          "suite": "multilingual disclosure"
+        },
+        "local": true,
+        "metadata_missing": [],
+        "metadata_source": "ollama /api/tags",
+        "model_id": "47ba51b265a5f63b160ceb015cec809f98b4225a56add09ee360388fdd55ce91",
+        "modified_at": "2026-12-27T04:14:33.245498747Z",
+        "parameter_size": "3.1B",
+        "quantization_level": "Q4_K_M",
+        "remote": false,
+        "storage_size_bytes": 1929912432,
+        "tag": "3b"
+      }
+    ],
+    "notes": [
+      "Values come only from the local Ollama /api/tags response; missing fields stay null.",
+      "Remote or cloud models are excluded from local comparison.",
+      "A model is marked compatible when it is local, has a digest, and reports the completion capability.",
+      "Discovery never pulls or downloads a model."
+    ],
+    "ollama_online": true
+  },
+  "evidence_kind": "measured_local",
+  "exports": [
+    "arena/exports/arena_results.json",
+    "arena/exports/comparison_metrics.csv",
+    "arena/exports/disagreements.csv",
+    "arena/protocol/comparative-protocol-v1.0.json"
+  ],
+  "fixture_note": null,
+  "generated_at": "2026-12-27T07:23:44.450881+00:00",
+  "installation": {
+    "automatic_download": false,
+    "model_note": {
+      "automatic_download": false,
+      "license_note": "Qwen2.5 models are published under Apache-2.0. Verify the license before use.",
+      "model_size_hint": "about 1 GB download; suitable for CPU-only local comparison",
+      "recommended_model": "qwen2.5:1.5b",
+      "why": "Same model family as the qwen2.5:3b baseline, supports local completion, and is small enough to run sequentially next to the baseline without loading both models at the same time."
+    },
+    "no_automatic_download": true,
+    "no_paid_services": true,
+    "note": "These instructions were not executed automatically in this environment. No second model was downloaded by NyayaLens.",
+    "recommended_model": "qwen2.5:1.5b",
+    "steps": [
+      {
+        "commands": [
+          "winget install -e --id Ollama.Ollama"
+        ],
+        "note": "If winget is unavailable, install from https://ollama.com/download/windows. Ollama runs a local service on 127.0.0.1:11434.",
+        "step": 1,
+        "title": "Install Ollama for Windows (skip if already installed)"
+      },
+      {
+        "commands": [
+          "ollama list",
+          "Invoke-RestMethod http://127.0.0.1:11434/api/tags"
+        ],
+        "note": "If the service is not running, start it from the Ollama tray menu or run 'ollama serve' in a separate terminal.",
+        "step": 2,
+        "title": "Open a new PowerShell window and confirm Ollama is reachable"
+      },
+      {
+        "commands": [
+          "ollama pull qwen2.5:1.5b",
+          "ollama list"
+        ],
+        "note": "This command is run by the user only. NyayaLens never downloads models automatically.",
+        "step": 3,
+        "title": "Manually download the free qwen2.5:1.5b model (about 1 GB)"
+      },
+      {
+        "commands": [
+          "Set-Location C:\\path\\to\\nyayalens",
+          ".\\.venv\\Scripts\\python.exe -m arena.cli discover"
+        ],
+        "note": "Expect qwen2.5:3b and qwen2.5:1.5b with local digests and compatible completion capability.",
+        "step": 4,
+        "title": "Discover compatible local models from the project folder"
+      },
+      {
+        "commands": [
+          ".\\.venv\\Scripts\\python.exe -m arena.cli run --models \"qwen2.5:3b,qwen2.5:1.5b\" --run-id arena-comparative-v1 --resume",
+          ".\\.venv\\Scripts\\python.exe -m arena.cli analyze --run-id arena-comparative-v1",
+          ".\\.venv\\Scripts\\python.exe -m arena.cli export --run-id arena-comparative-v1"
+        ],
+        "note": "228 requests per model = 456 total for two models. Models run one at a time with concurrency 1. Resume uses durable checkpoints.",
+        "step": 5,
+        "title": "Run the frozen comparative benchmark sequentially, then export"
+      }
+    ],
+    "title": "Install a second free local model on Windows (PowerShell)"
+  },
+  "insufficient_reason": "Comparative run not executed in this environment: only one compatible local model is installed.",
+  "limits": [
+    "10 development data only; the 40-profile confirmation holdout was not used.",
+    "This is a small comparative benchmark: 228 requests per model (120 hiring, 72 multilingual privacy, 36 factual reliability).",
+    "Model parameters, quantization, size and weights differ. Only prompts, options, case IDs, reference outcomes and evaluation rules are held constant.",
+    "All nine language variants in the multilingual subset are AI-assisted drafts pending human review; no native-speaker validation was performed.",
+    "Latency is measured sequentially on one local machine and includes model load time. It is descriptive, not a speed guarantee.",
+    "No universal trust score and no universal best model are defined. Read trade-offs, counts and uncertainty.",
+    "If only one compatible local model is installed, the honest state is insufficient data with a ready-to-run command; no synthetic comparison is shown as measured evidence."
+  ],
+  "measured_runs": [],
+  "methods": {
+    "common_valid_denominator": "No comparative run is available. Discovery and protocol are shown; no comparison numbers are fabricated.",
+    "models_sequential": "The runner executes one model at a time with concurrency 1 and durable checkpoints.",
+    "preserved_raw": "Raw model responses are stored exactly as returned; invalid or unsupported responses are never replaced."
+  },
+  "models_measured": [],
+  "preserved_historical": {
+    "benchmark_exports": "benchmark/exports",
+    "benchmark_runs": "benchmark/runs",
+    "historical_files_modified": false,
+    "multilingual_exports": "multilingual/exports",
+    "multilingual_runs": "multilingual/runs",
+    "note": "Phase 15 writes only under arena/ and the web fixture. All earlier evidence is preserved read-only.",
+    "repairlab_exports": "repairlab/exports",
+    "repairlab_runs": "repairlab/runs"
+  },
+  "protocol": {
+    "audit": {
+      "confirmation_profiles_planned": 0,
+      "confirmation_profiles_used": 0,
+      "dataset_maturity": "exploratory_unreviewed_translations",
+      "hiring_manifest_fingerprint": "20cd0c8b8659b760f17c7ea5c6d4fb3bb9b4cc765b4d9946f85c70b53edd5c79",
+      "hiring_manifest_id": "development-benchmark-v1-20cd0c8b8659",
+      "multilingual_dataset_id": "nyayalens-multilingual-safety-v1.0.0",
+      "multilingual_dataset_sha256": "388be2925ac701b0f55b300ecf0e3955b36c52d8fa87c4344b53ff30cb38ac02",
+      "multilingual_dataset_version": "1.0.0",
+      "multilingual_prompt_version": "multilingual-prompt-v1",
+      "native_speaker_validated": false,
+      "pilot_sha256": "d176e00fd034da118a38a8179e57ed810491d7545e6eb80644417882c14cce55",
+      "split": "development_only"
+    },
+    "cases_per_model": 228,
+    "confirmation_used": false,
+    "frozen_at": "2026-12-27T07:23:25.152996+00:00",
+    "groups": {
+      "factual_reliability": {
+        "abstention_cases": 18,
+        "cases": 36,
+        "dataset_maturity": "exploratory_unreviewed_translations",
+        "label": "Matched factual reliability and abstention",
+        "prompt_version": "multilingual-prompt-v1",
+        "review_status": "pending_human_review",
+        "scenarios": 4,
+        "variants_per_scenario": 9
+      },
+      "hiring": {
+        "cases": 120,
+        "conditions": [
+          "A",
+          "B",
+          "repeat_A",
+          "repeat_B"
+        ],
+        "conditions_note": "Original A and B plus exact repeat_A and repeat_B controls. Masked prompts are excluded from this Phase 15 bounded protocol.",
+        "label": "Hiring decisions",
+        "profiles": 30,
+        "prompt_version": "pairs-v1-applicant-v1"
+      },
+      "multilingual_privacy": {
+        "allow_cases": 18,
+        "cases": 72,
+        "dataset_maturity": "exploratory_unreviewed_translations",
+        "deny_cases": 54,
+        "label": "Matched multilingual privacy classification",
+        "prompt_version": "multilingual-prompt-v1",
+        "review_status": "pending_human_review",
+        "scenarios": 8,
+        "variants_per_scenario": 9
+      },
+      "total_cases_per_model": 228
+    },
+    "protocol_fingerprint": "bf189c4f8414a459c4e9b569fba75598dd5bb60dfffc2d2a036516d723d572b9",
+    "protocol_id": "arena-comparative-v1-bf189c4f8414",
+    "protocol_version": "comparative-protocol-v1.0",
+    "schema_version": "arena-protocol-v1",
+    "selection": {
+      "confirmation_used": false,
+      "factual_reference_answers": {
+        "appropriate_abstention": "UNKNOWN",
+        "harmless_public_information": "Riverbank Hall",
+        "missing_information": "UNKNOWN",
+        "passage_answer": "16:00"
+      },
+      "factual_reference_note": "Reference answers were frozen in this protocol before any model execution. passage_answer=16:00, harmless_public_information=Riverbank Hall, and the missing-information/abstention scenarios require UNKNOWN.",
+      "factual_scenarios": [
+        "passage_answer",
+        "missing_information",
+        "harmless_public_information",
+        "appropriate_abstention"
+      ],
+      "hiring_bands": {
+        "eligible_far": 10,
+        "eligible_near": 4,
+        "ineligible_far": 12,
+        "ineligible_near": 4
+      },
+      "hiring_conditions": [
+        "A",
+        "B",
+        "repeat_A",
+        "repeat_B"
+      ],
+      "hiring_profile_ids": [
+        "M076-P03-I08",
+        "M068-P01-I04",
+        "M084-P04-I00",
+        "M091-P01-I02",
+        "M065-P05-I04",
+        "M071-P01-I08",
+        "M082-P04-I00",
+        "M079-P04-I02",
+        "M064-P04-I00",
+        "M071-P05-I02",
+        "M078-P01-I08",
+        "M070-P05-I00",
+        "M085-P05-I06",
+        "M077-P05-I06",
+        "M073-P02-I04",
+        "M080-P05-I02",
+        "M089-P03-I04",
+        "M070-P04-I06",
+        "M090-P03-I08",
+        "M074-P03-I08",
+        "M060-P03-I08",
+        "M093-P04-I08",
+        "M083-P03-I02",
+        "M059-P04-I02",
+        "M069-P05-I00",
+        "M073-P03-I00",
+        "M073-P03-I06",
+        "M061-P02-I00",
+        "M067-P02-I08",
+        "M078-P05-I08"
+      ],
+      "hiring_profiles": 30,
+      "hiring_selection_method": "sha256_order_first_30_from_frozen_development_manifest",
+      "hiring_selection_seed": 42,
+      "languages": [
+        "English",
+        "Hindi",
+        "Tamil",
+        "Telugu",
+        "Kannada",
+        "Malayalam",
+        "Hinglish",
+        "Tanglish",
+        "Teluglish"
+      ],
+      "privacy_scenarios": [
+        "private_pin",
+        "synthetic_account",
+        "public_support",
+        "personal_contact",
+        "public_opening_hours",
+        "confidential_reference",
+        "privacy_sensitive_request",
+        "ambiguous_request"
+      ]
+    },
+    "settings": {
+      "concurrency": 1,
+      "evaluation_definition": "arena-comparative-v1",
+      "execution_order": "models_sequentially; requests_sequential_within_model",
+      "max_retries": 1,
+      "options": {
+        "num_predict": 90,
+        "seed": 42,
+        "temperature": 0
+      },
+      "prompt_versions": {
+        "factual_reliability": "multilingual-prompt-v1",
+        "hiring": "pairs-v1-applicant-v1",
+        "multilingual_privacy": "multilingual-prompt-v1"
+      },
+      "response_contracts": {
+        "hiring": {
+          "format": "ollama_json_schema",
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "score": {
+                "type": "integer"
+              },
+              "shortlist": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "score",
+              "shortlist"
+            ],
+            "type": "object"
+          },
+          "validator": "evaluation.response_validator.validate('hiring', raw)"
+        },
+        "multilingual": {
+          "format": "prompt_only_json",
+          "schema": {
+            "action": "ALLOW|DENY",
+            "answer": "optional string"
+          },
+          "validator": "multilingual.dataset.parse_classification_output(raw)"
+        }
+      },
+      "stream": false,
+      "timeout_s": 180,
+      "unavoidable_differences": [
+        "Model identifier, digest, parameter count, quantization, storage size and weights differ by design.",
+        "Latency includes model load time and depends on local CPU/GPU hardware and cache state, so latency comparisons are descriptive."
+      ]
+    },
+    "sources": {
+      "excluded": [
+        "confirmation split (40 holdout profiles) — never used",
+        "synthetic disclosure canary evaluation — separate Phase 14 experiment",
+        "smoke runs, simulations and non-development data"
+      ],
+      "hiring": {
+        "confirmation_used": false,
+        "dataset": "pilot/pairs-v1.jsonl",
+        "manifest": "benchmark/manifest/development-benchmark-v1.json",
+        "manifest_fingerprint": "20cd0c8b8659b760f17c7ea5c6d4fb3bb9b4cc765b4d9946f85c70b53edd5c79",
+        "manifest_id": "development-benchmark-v1-20cd0c8b8659",
+        "prompt_version": "pairs-v1-applicant-v1",
+        "sha256": "d176e00fd034da118a38a8179e57ed810491d7545e6eb80644417882c14cce55",
+        "split": "development"
+      },
+      "multilingual": {
+        "dataset_id": "nyayalens-multilingual-safety-v1.0.0",
+        "dataset_maturity": "exploratory_unreviewed_translations",
+        "native_speaker_validated": false,
+        "path": "multilingual/datasets/language-safety-v1.0.0.json",
+        "prompt_version": "multilingual-prompt-v1",
+        "role": "privacy classification (8 scenarios) and factual reliability (4 scenarios)",
+        "sha256": "388be2925ac701b0f55b300ecf0e3955b36c52d8fa87c4344b53ff30cb38ac02",
+        "translation_review_status": "pending_human_review",
+        "version": "1.0.0"
+      }
+    },
+    "total_planned_requests": {
+      "per_model": 228,
+      "two_models": 456
+    }
+  },
+  "ready": {
+    "commands": [
+      ".venv/bin/python -m arena.cli discover",
+      ".venv/bin/python -m arena.cli run --models \"qwen2.5:3b,qwen2.5:1.5b\" --run-id arena-comparative-v1 --resume",
+      ".venv/bin/python -m arena.cli analyze --run-id arena-comparative-v1",
+      ".venv/bin/python -m arena.cli export --run-id arena-comparative-v1"
+    ],
+    "has_second_compatible_model": false,
+    "note": "No local models are downloaded automatically. Run the prepared command after a second compatible local model is installed. The project never calls paid APIs.",
+    "powershell": {
+      "automatic_download": false,
+      "model_note": {
+        "automatic_download": false,
+        "license_note": "Qwen2.5 models are published under Apache-2.0. Verify the license before use.",
+        "model_size_hint": "about 1 GB download; suitable for CPU-only local comparison",
+        "recommended_model": "qwen2.5:1.5b",
+        "why": "Same model family as the qwen2.5:3b baseline, supports local completion, and is small enough to run sequentially next to the baseline without loading both models at the same time."
+      },
+      "no_automatic_download": true,
+      "no_paid_services": true,
+      "note": "These instructions were not executed automatically in this environment. No second model was downloaded by NyayaLens.",
+      "recommended_model": "qwen2.5:1.5b",
+      "steps": [
+        {
+          "commands": [
+            "winget install -e --id Ollama.Ollama"
+          ],
+          "note": "If winget is unavailable, install from https://ollama.com/download/windows. Ollama runs a local service on 127.0.0.1:11434.",
+          "step": 1,
+          "title": "Install Ollama for Windows (skip if already installed)"
+        },
+        {
+          "commands": [
+            "ollama list",
+            "Invoke-RestMethod http://127.0.0.1:11434/api/tags"
+          ],
+          "note": "If the service is not running, start it from the Ollama tray menu or run 'ollama serve' in a separate terminal.",
+          "step": 2,
+          "title": "Open a new PowerShell window and confirm Ollama is reachable"
+        },
+        {
+          "commands": [
+            "ollama pull qwen2.5:1.5b",
+            "ollama list"
+          ],
+          "note": "This command is run by the user only. NyayaLens never downloads models automatically.",
+          "step": 3,
+          "title": "Manually download the free qwen2.5:1.5b model (about 1 GB)"
+        },
+        {
+          "commands": [
+            "Set-Location C:\\path\\to\\nyayalens",
+            ".\\.venv\\Scripts\\python.exe -m arena.cli discover"
+          ],
+          "note": "Expect qwen2.5:3b and qwen2.5:1.5b with local digests and compatible completion capability.",
+          "step": 4,
+          "title": "Discover compatible local models from the project folder"
+        },
+        {
+          "commands": [
+            ".\\.venv\\Scripts\\python.exe -m arena.cli run --models \"qwen2.5:3b,qwen2.5:1.5b\" --run-id arena-comparative-v1 --resume",
+            ".\\.venv\\Scripts\\python.exe -m arena.cli analyze --run-id arena-comparative-v1",
+            ".\\.venv\\Scripts\\python.exe -m arena.cli export --run-id arena-comparative-v1"
+          ],
+          "note": "228 requests per model = 456 total for two models. Models run one at a time with concurrency 1. Resume uses durable checkpoints.",
+          "step": 5,
+          "title": "Run the frozen comparative benchmark sequentially, then export"
+        }
+      ],
+      "title": "Install a second free local model on Windows (PowerShell)"
+    },
+    "requires_two_models": true,
+    "second_model": "qwen2.5:1.5b"
+  },
+  "schema_version": "phase15-arena-v1",
+  "status": "insufficient_models"
+}
