@@ -1380,17 +1380,20 @@ main .stack > .panel:has(> .scroll:only-child),
 }
 
 /* === UI/UX ENHANCEMENTS: Better visual depth, hierarchy and polish === */
+/* Fully compatible with ivory/sage/pine/apricot editorial identity.
+   Phase 19 palette, Newsreader/Karla typography, reduced-motion and
+   focus-visible support are preserved unchanged. */
 
-/* Subtle depth for cards and panels */
+/* Subtle depth for cards and panels – no dark cosmetic shadows */
 .panel {
   border-radius: var(--radius);
   transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 .panel:hover {
-  box-shadow: 0 2px 8px rgba(25, 61, 54, 0.06);
+  box-shadow: 0 2px 6px rgba(25, 61, 54, 0.05);
 }
 
-/* Enhanced button interactions */
+/* Enhanced button interactions – neutral shadow, no colour shift */
 button,
 .button {
   transition: all 0.15s ease;
@@ -1399,7 +1402,7 @@ button,
 button:hover,
 .button:hover {
   transform: translateY(-1px);
-  box-shadow: 0 2px 6px rgba(25, 61, 54, 0.08);
+  box-shadow: 0 2px 5px rgba(25, 61, 54, 0.06);
 }
 button:active,
 .button:active {
@@ -1411,10 +1414,10 @@ button.quiet:hover,
   transform: none;
 }
 
-/* Better focus-visible states */
+/* Better focus-visible states – 3px offset preserved for WCAG AA */
 :focus-visible {
   outline: 2px solid var(--mint);
-  outline-offset: 2px;
+  outline-offset: 3px;
   border-radius: var(--radius-sm);
 }
 
@@ -1424,9 +1427,9 @@ header {
   backdrop-filter: blur(8px);
 }
 
-/* Improved sidebar styling */
+/* Improved sidebar styling – soft edge, no heavy colour */
 .shell > aside {
-  box-shadow: 2px 0 8px rgba(25, 61, 54, 0.04);
+  box-shadow: 2px 0 6px rgba(25, 61, 54, 0.03);
 }
 nav a {
   border-radius: var(--radius);
@@ -1436,10 +1439,10 @@ nav a:hover {
   transform: translateX(2px);
 }
 nav a.active {
-  box-shadow: inset 0 0 0 1px rgba(32, 85, 72, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(32, 85, 72, 0.08);
 }
 
-/* Better input styling */
+/* Better input styling – focus ring matches existing palette */
 input,
 select,
 textarea {
@@ -1450,7 +1453,7 @@ input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--mint);
-  box-shadow: 0 0 0 3px rgba(32, 85, 72, 0.1);
+  box-shadow: 0 0 0 3px rgba(32, 85, 72, 0.08);
   outline: none;
 }
 
@@ -1478,10 +1481,10 @@ tbody tr:hover {
   background: var(--surface);
 }
 
-/* Enhanced dialog/modal */
+/* Enhanced dialog/modal – soft shadow, still ivory card */
 dialog {
   border-radius: var(--radius);
-  box-shadow: 0 20px 60px rgba(25, 61, 54, 0.15);
+  box-shadow: 0 12px 40px rgba(25, 61, 54, 0.12);
 }
 dialog::backdrop {
   backdrop-filter: blur(4px);
@@ -1492,7 +1495,7 @@ dialog::backdrop {
   color: var(--muted);
 }
 
-/* Enhanced empty state */
+/* Enhanced empty state – quiet surface, no contrast risk */
 .empty {
   background: var(--surface);
   border-radius: var(--radius);
@@ -1505,27 +1508,22 @@ dialog::backdrop {
   transition: all 0.2s ease;
 }
 .findings:hover {
-  box-shadow: 0 2px 8px rgba(25, 61, 54, 0.06);
+  box-shadow: 0 2px 6px rgba(25, 61, 54, 0.05);
 }
 
-/* Better featured section */
+/* Better featured section – keeps apricot tint, no new colour */
 .featured {
   border-radius: var(--radius);
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--accent) 8%, var(--card)),
-    var(--card) 70%
-  );
 }
 
-/* Enhanced duo comparison */
+/* Enhanced duo comparison – soft lift, existing card tint */
 .duo > div {
   border-radius: var(--radius);
   transition: all 0.2s ease;
 }
 .duo > div:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(25, 61, 54, 0.08);
+  box-shadow: 0 4px 10px rgba(25, 61, 54, 0.06);
 }
 
 /* Better bar charts */
@@ -1557,7 +1555,7 @@ nav button.navSection {
   box-shadow: 0 0 0 3px rgba(32, 85, 72, 0.1);
 }
 
-/* Enhanced kbd */
+/* Enhanced kbd – soft edges, existing colours */
 kbd {
   border-radius: var(--radius-sm);
   padding: 2px 6px;
@@ -1565,16 +1563,16 @@ kbd {
   border: 1px solid var(--line);
 }
 
-/* Better skip link */
+/* Better skip link – soft shadow, high contrast preserved */
 .skip:focus {
   border-radius: var(--radius);
-  box-shadow: 0 4px 12px rgba(25, 61, 54, 0.1);
+  box-shadow: 0 2px 8px rgba(25, 61, 54, 0.08);
 }
 
-/* Enhanced tooltip */
+/* Enhanced tooltip – soft edges, existing palette */
 .sideTip {
   border-radius: var(--radius);
-  box-shadow: 0 4px 12px rgba(25, 61, 54, 0.1);
+  box-shadow: 0 3px 10px rgba(25, 61, 54, 0.08);
 }
 
 /* Better scene presentation */
@@ -1600,12 +1598,12 @@ kbd {
   transform: scale(1.02);
 }
 
-/* Enhanced answer/outcome panels */
+/* Enhanced answer/outcome panels – soft edge only */
 .answer,
 .outcome,
 .output {
   border-radius: var(--radius);
-  box-shadow: 0 2px 8px rgba(25, 61, 54, 0.04);
+  box-shadow: 0 1px 3px rgba(25, 61, 54, 0.03);
 }
 
 /* Better progress bar */
@@ -1622,7 +1620,7 @@ progress::-webkit-progress-value {
   background: var(--mint);
 }
 
-/* Enhanced notice styling */
+/* Enhanced notice styling – existing amber, larger radius */
 .notice {
   border-radius: var(--radius);
   border-left: 3px solid var(--amber);
@@ -1637,17 +1635,17 @@ progress::-webkit-progress-value {
   background: var(--surface);
 }
 
-/* Improved flow items */
+/* Improved flow items – soft lift, existing surface */
 .flow span {
   border-radius: var(--radius);
   transition: all 0.2s ease;
 }
 .flow span:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(25, 61, 54, 0.08);
+  box-shadow: 0 3px 6px rgba(25, 61, 54, 0.05);
 }
 
-/* Enhanced skeleton loading */
+/* Enhanced skeleton loading – subtle shimmer, reduced motion aware */
 .skeleton {
   border-radius: var(--radius);
   background: linear-gradient(
@@ -1663,6 +1661,7 @@ progress::-webkit-progress-value {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+
 
 /* Phase 12 expanded benchmark */
 .benchBars {

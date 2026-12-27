@@ -110,7 +110,7 @@ summary {
   cursor: pointer;
 }
 :focus-visible {
-  outline: 3px solid var(--blue);
+  outline: 3px solid var(--coral);
   outline-offset: 3px;
 }
 a {
