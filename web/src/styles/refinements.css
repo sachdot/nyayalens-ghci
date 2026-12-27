@@ -1379,6 +1379,291 @@ main .stack > .panel:has(> .scroll:only-child),
   }
 }
 
+/* === UI/UX ENHANCEMENTS: Better visual depth, hierarchy and polish === */
+
+/* Subtle depth for cards and panels */
+.panel {
+  border-radius: var(--radius);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+.panel:hover {
+  box-shadow: 0 2px 8px rgba(25, 61, 54, 0.06);
+}
+
+/* Enhanced button interactions */
+button,
+.button {
+  transition: all 0.15s ease;
+  box-shadow: 0 1px 2px rgba(25, 61, 54, 0.04);
+}
+button:hover,
+.button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(25, 61, 54, 0.08);
+}
+button:active,
+.button:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(25, 61, 54, 0.04);
+}
+button.quiet:hover,
+.button.quiet:hover {
+  transform: none;
+}
+
+/* Better focus-visible states */
+:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Enhanced header */
+header {
+  box-shadow: 0 1px 3px rgba(25, 61, 54, 0.06);
+  backdrop-filter: blur(8px);
+}
+
+/* Improved sidebar styling */
+.shell > aside {
+  box-shadow: 2px 0 8px rgba(25, 61, 54, 0.04);
+}
+nav a {
+  border-radius: var(--radius);
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+nav a:hover {
+  transform: translateX(2px);
+}
+nav a.active {
+  box-shadow: inset 0 0 0 1px rgba(32, 85, 72, 0.1);
+}
+
+/* Better input styling */
+input,
+select,
+textarea {
+  border-radius: var(--radius);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 3px rgba(32, 85, 72, 0.1);
+  outline: none;
+}
+
+/* Enhanced tag styling */
+.tag {
+  border-radius: var(--radius);
+  transition: all 0.15s ease;
+}
+.tag:hover {
+  transform: translateY(-1px);
+}
+
+/* Better table styling */
+table {
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+thead th {
+  border-radius: 0;
+}
+tbody tr {
+  transition: background 0.15s ease;
+}
+tbody tr:hover {
+  background: var(--surface);
+}
+
+/* Enhanced dialog/modal */
+dialog {
+  border-radius: var(--radius);
+  box-shadow: 0 20px 60px rgba(25, 61, 54, 0.15);
+}
+dialog::backdrop {
+  backdrop-filter: blur(4px);
+}
+
+/* Better loading state */
+.loading {
+  color: var(--muted);
+}
+
+/* Enhanced empty state */
+.empty {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: var(--s6);
+}
+
+/* Improved findings card */
+.findings {
+  border-radius: var(--radius);
+  transition: all 0.2s ease;
+}
+.findings:hover {
+  box-shadow: 0 2px 8px rgba(25, 61, 54, 0.06);
+}
+
+/* Better featured section */
+.featured {
+  border-radius: var(--radius);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 8%, var(--card)),
+    var(--card) 70%
+  );
+}
+
+/* Enhanced duo comparison */
+.duo > div {
+  border-radius: var(--radius);
+  transition: all 0.2s ease;
+}
+.duo > div:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(25, 61, 54, 0.08);
+}
+
+/* Better bar charts */
+.barLine i {
+  border-radius: var(--radius-sm);
+  transition: width 0.3s ease;
+}
+.barLine > div {
+  border-radius: var(--radius-sm);
+}
+
+/* Enhanced navigation sections */
+nav button.navSection {
+  border-radius: var(--radius);
+}
+
+/* Better connection indicator */
+.connection i {
+  box-shadow: 0 0 0 2px rgba(32, 85, 72, 0.1);
+}
+
+/* Improved audit select */
+.auditSelect {
+  border-radius: var(--radius);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.auditSelect:focus {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 3px rgba(32, 85, 72, 0.1);
+}
+
+/* Enhanced kbd */
+kbd {
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  background: var(--lift);
+  border: 1px solid var(--line);
+}
+
+/* Better skip link */
+.skip:focus {
+  border-radius: var(--radius);
+  box-shadow: 0 4px 12px rgba(25, 61, 54, 0.1);
+}
+
+/* Enhanced tooltip */
+.sideTip {
+  border-radius: var(--radius);
+  box-shadow: 0 4px 12px rgba(25, 61, 54, 0.1);
+}
+
+/* Better scene presentation */
+.scene {
+  border-radius: var(--radius);
+}
+
+/* Improved tabs */
+.tabs button {
+  border-radius: var(--radius);
+  transition: all 0.15s ease;
+}
+.tabs button:hover {
+  background: var(--surface);
+}
+
+/* Better cell styling */
+.cell {
+  border-radius: var(--radius);
+  transition: all 0.15s ease;
+}
+.cell:hover {
+  transform: scale(1.02);
+}
+
+/* Enhanced answer/outcome panels */
+.answer,
+.outcome,
+.output {
+  border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(25, 61, 54, 0.04);
+}
+
+/* Better progress bar */
+progress {
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+progress::-webkit-progress-bar {
+  border-radius: var(--radius);
+  background: var(--lift);
+}
+progress::-webkit-progress-value {
+  border-radius: var(--radius);
+  background: var(--mint);
+}
+
+/* Enhanced notice styling */
+.notice {
+  border-radius: var(--radius);
+  border-left: 3px solid var(--amber);
+}
+
+/* Better timeline */
+.timeline li {
+  border-radius: var(--radius);
+  transition: background 0.15s ease;
+}
+.timeline li:hover {
+  background: var(--surface);
+}
+
+/* Improved flow items */
+.flow span {
+  border-radius: var(--radius);
+  transition: all 0.2s ease;
+}
+.flow span:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(25, 61, 54, 0.08);
+}
+
+/* Enhanced skeleton loading */
+.skeleton {
+  border-radius: var(--radius);
+  background: linear-gradient(
+    90deg,
+    var(--lift) 25%,
+    var(--surface) 50%,
+    var(--lift) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
 /* Phase 12 expanded benchmark */
 .benchBars {
   display: grid;

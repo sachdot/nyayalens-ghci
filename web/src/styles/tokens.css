@@ -19,11 +19,14 @@
   --secondary: #394f49;
   --muted: #4b6059;
 
-  /* Apricot on pine, fired copper on paper */
+  /* Apricot on pine, fired copper on paper - enhanced depth */
   --accent: #ffb887;
+  --accent-hover: #ffa773;
+  --accent-pressed: #ac5027;
   --press: #ac5027;
   --bright: #112e28;
   --mint: #205548;
+  --mint-hover: #1c4a3e;
   --blue: var(--ink);
   --purple: var(--secondary);
   --amber: #80411d;
@@ -32,6 +35,10 @@
   --warning: #f7e5d3;
   --danger: #f7ddcc;
   --info: #e1e9e4;
+  --surface: #f0f4f0;
+  --surface-hover: #e5e9e5;
+  --surface-selected: #d0d8d0;
+
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
@@ -44,7 +51,8 @@
   --s10: 64px;
   --gap: 16px;
   --pad: clamp(24px, 2.15vw, 32px);
-  --radius: 2px;
+  --radius: 4px;
+  --radius-sm: 2px;
   --bar: 70px;
 }
 .mint {
