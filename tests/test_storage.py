@@ -39,7 +39,7 @@ class Storage(unittest.TestCase):
 
     def test_migration_reopen_and_foreign_key(self):
         with closing(connect(self.path)) as second:
-            self.assertEqual(second.execute("PRAGMA user_version").fetchone()[0],2)
+            self.assertEqual(second.execute("PRAGMA user_version").fetchone()[0],5)
             with self.assertRaises(sqlite3.IntegrityError):
                 second.execute("INSERT INTO queue(run_id) VALUES('absent')")
         self.assertEqual(integrity(self.db),"ok")

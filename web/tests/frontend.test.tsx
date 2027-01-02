@@ -129,7 +129,7 @@ describe("Evidence contracts", () => {
 });
 describe("Workspace", () => {
   it("starts on the measured pilot despite newer smoke results", async () => {
-    open("/");
+    open("/dashboard");
     await heading("Evaluation Overview");
     expect(screen.getAllByText("93.75%").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Imported measured evidence")[0]).toBeVisible();

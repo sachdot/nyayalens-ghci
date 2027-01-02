@@ -27,6 +27,9 @@ deterministic failure diagnoses and professional audit reports.
 
 - Controlled single-variable testing (gender withheld, qualifications held constant)
 - Independent repeat control to detect instability
+- Automated Failure Discovery: bounded metamorphic search, kept apart from benchmark results
+- Failure Minimizer: delta debugging with repeated verification and a downloadable failure package
+- Automated repair: nine strategies compared on matched baselines, with regression checks and verification
 - 15-category failure taxonomy with multiple classifications per case
 - Deterministic investigation summaries (no LLM explanations)
 - Evidence strength labels (no confidence percentages)

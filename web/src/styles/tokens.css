@@ -1,59 +1,86 @@
+/* NyayaLens design tokens. Every page reads colour, type, space and motion from here. */
 :root {
   color-scheme: light;
   --body: "Karla Variable", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", sans-serif;
   --display: "Newsreader Variable", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", serif;
+  --mono: "IBM Plex Mono", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", ui-monospace, monospace;
 
-  /* Warm stock, cooler navigation and recessed controls */
-  --bg: #f5f3eb;
-  --sidebar: #e4e9df;
-  --card: #fffdf7;
-  --input: #fffefa;
-  --lift: #e9ece4;
-  --hover: #d6e0d6;
-  --border: #6c7b72;
-  --line: #c6cfc5;
-  --ink: #193d36;
-  --ink-hover: #254c43;
-  --ink-line: #527068;
-  --text: #182f2b;
-  --secondary: #394f49;
-  --muted: #4b6059;
+  /* Palette */
+  --ivory: #f6f3eb;
+  --linen: #faf8f2;
+  --porcelain: #fffdf8;
+  --sandstone: #e8dece;
+  --beige: #d9ccb9;
+  --sage: #dce3d4;
+  --olive: #526044;
+  --terracotta: #a54c32;
+  --sienna: #b96746;
+  --apricot: #edb98d;
+  --gold: #c49a56;
+  --umber: #493a30;
+  --charcoal: #29251f;
 
-  /* Apricot on pine, fired copper on paper - enhanced depth */
-  --accent: #ffb887;
-  --accent-hover: #ffa773;
-  --accent-pressed: #ac5027;
-  --press: #ac5027;
-  --bright: #112e28;
-  --mint: #205548;
-  --mint-hover: #1c4a3e;
-  --blue: var(--ink);
-  --purple: var(--secondary);
-  --amber: #80411d;
-  --coral: #913b1b;
-  --success: #dceae0;
-  --warning: #f7e5d3;
-  --danger: #f7ddcc;
-  --info: #e1e9e4;
-  --surface: #f0f4f0;
-  --surface-hover: #e5e9e5;
-  --surface-selected: #d0d8d0;
+  /* Roles: about 70% neutral, 20% earth, 10% accent */
+  --bg: var(--ivory);
+  --sidebar: var(--linen);
+  --card: var(--porcelain);
+  --input: var(--porcelain);
+  --lift: #eee8dc;
+  --hover: var(--sandstone);
+  --border: #8c8070;
+  --line: #ded3c0;
+  --ink: var(--charcoal);
+  --ink-hover: var(--umber);
+  --ink-line: #6d5c4e;
+  --text: var(--charcoal);
+  --secondary: #544d44;
+  --muted: #696259;
+  --accent: var(--terracotta);
+  --accent-hover: #8f3f28;
+  --accent-pressed: #7c3622;
+  --press: var(--sienna);
+  --bright: var(--charcoal);
+  --mint: var(--olive);
+  --mint-hover: #424e37;
+  --blue: var(--umber);
+  --purple: #6d5040;
+  --amber: #7a5a1c; /* Honey gold darkened for text contrast; --gold is decorative. */
+  --coral: var(--terracotta);
+  --success: #e3e9dc;
+  --warning: #f5e9d2;
+  --danger: #f7e8df;
+  --info: #ece5d8;
+  --surface: #f1ede3;
+  --surface-hover: #ebe4d6;
+  --surface-selected: var(--sandstone);
 
+  /* 8px spacing system */
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
   --s4: 16px;
-  --s5: 20px;
-  --s6: 24px;
-  --s7: 32px;
-  --s8: 40px;
-  --s9: 48px;
-  --s10: 64px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 40px;
+  --s8: 48px;
+  --s9: 64px;
+  --s10: 96px;
   --gap: 16px;
-  --pad: clamp(24px, 2.15vw, 32px);
-  --radius: 4px;
+  --pad: clamp(20px, 2.4vw, 40px);
+  --radius: 3px;
   --radius-sm: 2px;
-  --bar: 70px;
+  --radius-lg: 10px;
+  --bar: 64px;
+  --shadow-soft: 0 1px 2px rgb(73 58 48 / 0.06), 0 8px 24px -18px rgb(73 58 48 / 0.35);
+  --shadow-lift: 0 2px 6px rgb(73 58 48 / 0.07), 0 28px 60px -34px rgb(73 58 48 / 0.45);
+
+  /* Motion */
+  --t-micro: 150ms;
+  --t-component: 240ms;
+  --t-page: 360ms;
+  --t-reveal: 640ms;
+  --ease-out: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 .mint {
   --tone: var(--mint);

@@ -69,6 +69,62 @@ The factory `api.main.create_app(path, testing=True, mock=callback, discovery=ta
 | GET | /runs/{run_id}/reports | Available download formats |
 | GET | /runs/{run_id}/export | Download the allow-listed format |
 
+## Failure Discovery
+
+Exploratory endpoints. They never appear in audit, dashboard or benchmark responses. The frozen [OpenAPI 1.0.0 snapshot](openapi-1.0.0.json) predates them; the running service publishes the current schema at /openapi.json.
+
+| Method | Path relative to /api/v1 | Purpose |
+|---|---|---|
+| GET | /discovery/catalogue | Synthetic cases, transformations, expected relations and limits |
+| GET | /discovery/preview | Render one to three transformations of a case without inference |
+| POST | /discovery/runs | Queue a bounded exploration. Accepts Idempotency-Key |
+| GET | /discovery/runs | Discovery and reproduction runs, newest first |
+| GET | /discovery/runs/{run_id} | Progress, tree, heatmap, findings and observations |
+| POST | /discovery/runs/{run_id}/pause, /resume, /cancel | Transition at a request boundary |
+| POST | /discovery/runs/{run_id}/nodes/{node_id}/reproduce | Queue 1–10 exact repeats as a linked run |
+| GET | /discovery/runs/{run_id}/export | format=json (with SHA-256), jsonl or csv |
+
+`max_requests` (3–200, default 40) is a hard limit on recorded requests, including exact repeats. The existing client may retry one transient connection error inside a request; retries are recorded separately. Discovery needs `NYAYA_WORKER=1` and an installed model. It shares the audit worker, so an audit submitted during a discovery run waits until that run finishes, pauses or is cancelled.
+
+## Failure Minimizer
+
+Exploratory endpoints that reduce a failing input with delta debugging.
+
+| Method | Path relative to /api/v1 | Purpose |
+|---|---|---|
+| POST | /minimizer/preview | Describe a failing input and its removable pieces without inference |
+| POST | /minimizer/runs | Queue a minimization. Accepts Idempotency-Key |
+| GET | /minimizer/runs | Saved minimizations |
+| GET | /minimizer/runs/{run_id} | Prompts, history, success rate, inference count, uncertainty and retests |
+| POST | /minimizer/runs/{run_id}/pause, /resume, /cancel | Transition at a request boundary |
+| POST | /minimizer/runs/{run_id}/retest | Matched baseline and mitigated trials using an existing strategy |
+| GET | /minimizer/runs/{run_id}/package | Failure package ZIP |
+
+A source is either `discovery_run` with `node_id`, or `audit_run` with `case_id`.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| repeats | 3 (1–10) | Trials per candidate input. A pair trial sends two requests |
+| required | 3 | Trials that must show the same failure |
+| verify_repeats | 5 (1–10) | Fresh trials of the final input |
+| max_requests | 80 (up to 400) | Hard limit on recorded requests. Must cover the full-input check and verification |
+
+## Automated Repair
+
+Evaluates several repair strategies against matched baselines. Development evidence only.
+
+| Method | Path relative to /api/v1 | Purpose |
+|---|---|---|
+| POST | /repairs/preview | Recommendations, exact prompt changes and request cost without inference |
+| POST | /repairs/runs | Queue an evaluation. Only `source` is required |
+| GET | /repairs/runs | Saved evaluations |
+| GET | /repairs/runs/{run_id} | Ranking, verdicts, responses, new failures and uncertainty |
+| POST | /repairs/runs/{run_id}/pause, /resume, /cancel | Transition at a request boundary |
+| POST | /repairs/runs/{run_id}/decision | `apply` a strategy or `revert` to the original |
+| GET | /repairs/runs/{run_id}/config | Repair configuration with evidence and SHA-256 |
+
+`source` is `{"type":"minimization","id":...}` or `{"type":"discovery"|"audit","run":...,"case":...}`. Defaults are 3 trials of the failing input (1–10), 1 trial of each other input (1–3) and at most 240 requests (up to 1000). A run is refused if its worst case exceeds the limit.
+
 ## Read existing measurements
 
 Run in another PowerShell window while the service is running.

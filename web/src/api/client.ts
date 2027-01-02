@@ -40,6 +40,28 @@ export async function get<T>(
     throw Error("Unexpected data from " + path + ". Check API version.");
   return result.data;
 }
+export async function post<T>(
+  path: string,
+  body: unknown,
+  schema: z.ZodType<T>,
+): Promise<T> {
+  if (staticDemo) throw Error("Hosted archive is read-only.");
+  const r = await fetch(endpoint + path, {
+    method: "POST",
+    credentials: "omit",
+    redirect: "error",
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": crypto.randomUUID(),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(15000),
+  });
+  const data = await r.json().catch(() => null);
+  if (!r.ok)
+    throw Error(data?.message || "Request failed (" + r.status + ")");
+  return schema.parse(data);
+}
 export function useRead<T>(
   path: string,
   schema: z.ZodType<T>,

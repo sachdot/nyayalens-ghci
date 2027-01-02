@@ -96,6 +96,58 @@
   font-size: 11px;
   color: var(--secondary);
 }
+.repairChoices,
+.repairBars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.repairChoices li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.repairChoices label {
+  cursor: pointer;
+}
+.repairBars button {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr) minmax(0, 1fr) auto;
+  gap: 14px;
+  width: 100%;
+  height: auto;
+  padding: 8px;
+  text-align: left;
+  font-weight: 500;
+  border-bottom: 1px solid var(--line);
+}
+.repairBars button[aria-pressed="true"] {
+  background: var(--selected);
+  box-shadow: inset 3px 0 var(--mint);
+}
+.repairName,
+.repairValue {
+  min-width: 0;
+}
+.repairTrack {
+  height: 9px;
+  background: var(--lift);
+  border-radius: 2px;
+}
+.repairTrack i {
+  display: block;
+  height: 100%;
+  background: var(--mint);
+  border-radius: 2px;
+}
+@media (max-width: 760px) {
+  .repairBars button {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+  .repairTrack {
+    width: 100%;
+  }
+}
 .diffLegend {
   font-size: 12px;
   color: var(--secondary);

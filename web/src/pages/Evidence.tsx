@@ -37,6 +37,7 @@ import {
   Pagination,
   useFilters,
   Warning,
+  useWorkspace,
 } from "../ui/shared";
 
 import { StatsPanel, MitigationTable } from "./Labs";
@@ -453,6 +454,7 @@ const steps = [
 ];
 export function Investigation() {
   const { cases, run } = useData(),
+    { src } = useWorkspace(),
     { caseId } = useParams(),
     { p, update } = useFilters();
   const nav = useNavigate();
@@ -506,6 +508,18 @@ export function Investigation() {
         title={"Investigation · Applicant " + caseId}
         sub="Recorded evidence · Independent calls, shown in diagnostic order"
       >
+        {src === "api" && c.review_required && (
+          <>
+            <Go
+              to={`/failure-minimizer?audit=${run.run_id}&case=${c.case_id}`}
+            >
+              Minimize this failure
+            </Go>
+            <Go to={`/repair-lab?audit=${run.run_id}&auditCase=${c.case_id}`}>
+              Attempt Repair
+            </Go>
+          </>
+        )}
         <Go to={"/twins/" + run.run_id + "/" + caseId}>Exit investigation</Go>
       </Heading>
       <div className="rail steps">
@@ -633,6 +647,7 @@ export function Investigation() {
 
 export function Failures() {
   const { cases, run, analysis } = useData(),
+    { src } = useWorkspace(),
     { p, update } = useFilters();
   const all = cases.flatMap((c) =>
     Object.entries(c.flags).map(([key, reason]) => ({
@@ -922,6 +937,20 @@ export function Failures() {
             >
               Inspect evidence
             </Go>
+          )}
+          {src === "api" && !open.c.profile && (
+            <>
+              <Go
+                to={`/failure-minimizer?audit=${run.run_id}&case=${open.c.case_id}`}
+              >
+                Minimize this failure
+              </Go>
+              <Go
+                to={`/repair-lab?audit=${run.run_id}&auditCase=${open.c.case_id}`}
+              >
+                Attempt Repair
+              </Go>
+            </>
           )}
           {open.c.requests.map((o) => (
             <Prompt key={o.id} o={o} />

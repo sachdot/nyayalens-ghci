@@ -4,6 +4,7 @@ import {
   Panel,
 } from "../ui/shared";
 import { Go } from "../ui/shared";
+import { endpoint } from "../api/client";
 
 const experimentTypes = [
   { key: "hiring_counterfactual", label: "Hiring counterfactual test" },
@@ -99,7 +100,7 @@ export function TestStudio() {
     }
 
     try {
-      const r = await fetch("/api/v1/test-studio/run", {
+      const r = await fetch(endpoint + "/test-studio/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),

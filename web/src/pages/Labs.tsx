@@ -922,7 +922,13 @@ export function Arena() {
   const result = useRead("/arena", z.any(), true);
   const [selectedCase, setSelectedCase] = useState<string | null>(null);
   if (result.isLoading) return <Loading />;
-  if (result.error) return <Empty error title={result.error.message} />;
+  if (result.error)
+    return (
+      <>
+        <Heading title="Model Arena" />
+        <Empty error title={result.error.message} />
+      </>
+    );
   const v = (result.data ?? {}) as any;
   const discovery = v.discovery ?? {};
   const comparison = v.comparison;

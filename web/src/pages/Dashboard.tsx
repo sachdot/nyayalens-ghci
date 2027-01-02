@@ -310,7 +310,14 @@ export function Dashboard() {
   return (
     <>
       <div className="line overviewTitle">
-        <Heading title="Evaluation Overview" sub="Find where AI fails. Investigate why. Verify what helps." />
+        <Heading
+          title="Evaluation Overview"
+          sub={
+            a.available && a.metrics["original.flip"] && a.metrics.repeat
+              ? `${count(a.metrics["original.flip"])} matched pairs were decided differently. ${count(a.metrics.repeat)} exact repeats disagreed.`
+              : "Find where AI fails. Investigate why. Verify what helps."
+          }
+        />
         <SlotSummary />
         <button className="quiet explore" onClick={tour}>
           <Compass />

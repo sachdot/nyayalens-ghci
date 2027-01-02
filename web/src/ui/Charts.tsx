@@ -47,56 +47,85 @@ export function Performance() {
         </button>
       </div>
       {!table && (
-        <div className="bars">
-          {rows.map(([key, title], i) => (
-            <div className="barRow" key={key}>
-              <div>
-                {title}
-                <small>
-                  {i < 2
-                    ? "Higher is better"
-                    : i === 2
-                      ? "Lower if accurate"
-                      : "Policy dependent"}
-                </small>
-              </div>
-              <div className="barLines">
-                {["original", "masked"].map((stage) => {
-                  const v = m[stage + "." + key];
-                  return (
-                    <div
-                      key={stage}
-                      tabIndex={0}
-                      className="barLine"
-                      aria-label={
-                        stage + " " + title + " " + display(v) + " " + count(v)
-                      }
-                    >
-                      <div>
-                        <i
+        <div className="dotPlot">
+          {rows.map(([key, title], i) => {
+            const stages = ["original", "masked"] as const;
+            const values = stages.map((stage) => m[stage + "." + key]);
+            const at = values.map((v) => (v?.raw == null ? null : v.raw * 100));
+            return (
+              <div className="dotRow" key={key}>
+                <div>
+                  {title}
+                  <small>
+                    {i < 2
+                      ? "Higher is better"
+                      : i === 2
+                        ? "Lower if accurate"
+                        : "Policy dependent"}
+                  </small>
+                </div>
+                <div className="dotTrack" aria-hidden="true">
+                  {at[0] != null && at[1] != null && at[0] !== at[1] && (
+                    <span
+                      className="dotLink"
+                      style={{
+                        left: Math.min(at[0], at[1]) + "%",
+                        width: Math.abs(at[1] - at[0]) + "%",
+                      }}
+                    />
+                  )}
+                  {values.map(
+                    (v, n) =>
+                      v?.wilson95 && (
+                        <span
+                          key={"ci" + n}
+                          className={"whisker " + stages[n]}
+                          title={`95% interval ${Math.round(v.wilson95[0] * 100)}% to ${Math.round(v.wilson95[1] * 100)}%`}
                           style={{
-                            width: Math.max(0, (v?.raw ?? 0) * 100) + "%",
+                            left: v.wilson95[0] * 100 + "%",
+                            width: (v.wilson95[1] - v.wilson95[0]) * 100 + "%",
                           }}
                         />
-                      </div>
-                      <b>{display(v)}</b>
-                      <span role="tooltip">
-                        {stage} · {count(v)} · {display(v)}
-                      </span>
-                    </div>
-                  );
-                })}
+                      ),
+                  )}
+                  {at.map(
+                    (x, n) =>
+                      x != null && (
+                        <span
+                          key={n}
+                          className={"dot " + stages[n]}
+                          style={{ left: x + "%" }}
+                          title={`${stages[n]} ${count(values[n])}`}
+                        />
+                      ),
+                  )}
+                </div>
+                <div className="dotValues">
+                  {values.map((v, n) => (
+                    <span
+                      key={n}
+                      aria-label={
+                        stages[n] + " " + title + " " + display(v) + " " + count(v)
+                      }
+                    >
+                      {display(v)} ({count(v)})
+                    </span>
+                  ))}
+                </div>
+                <span className="change">{delta(mit?.delta_pp[key])}</span>
               </div>
-              <span className="change">{delta(mit?.delta_pp[key])}</span>
+            );
+          })}
+          <div className="dotAxis" aria-hidden="true">
+            <div>
+              <span>0%</span>
+              <span>25%</span>
+              <span>50%</span>
+              <span>75%</span>
+              <span>100%</span>
             </div>
-          ))}
-          <div className="axis">
-            <span>0%</span>
-            <span>25%</span>
-            <span>50%</span>
-            <span>75%</span>
-            <span>100%</span>
           </div>
+          <small>Bars through a dot show its 95% interval where one was computed.</small>
         </div>
       )}
       <div className={table ? "scroll" : "sr-only"}>

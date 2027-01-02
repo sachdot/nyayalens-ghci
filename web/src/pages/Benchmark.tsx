@@ -269,7 +269,7 @@ export function Benchmark() {
           {view.sampling.excluded_pilot_overlap_profiles} pilot-overlap profiles.{" "}
           {view.sampling.oversampling_warning}
         </p>
-        <div className="scroll">
+        <div className="scroll" tabIndex={0}>
           <table aria-label="Sample composition versus development pool">
             <thead>
               <tr>
@@ -307,7 +307,7 @@ export function Benchmark() {
             Strata allocation · {view.sampling.strata.length} strata ·{" "}
             {view.sampling.near_threshold_definition}
           </summary>
-          <div className="scroll">
+          <div className="scroll" tabIndex={0}>
             <table aria-label="Stratum allocation">
               <thead>
                 <tr>
@@ -340,7 +340,7 @@ export function Benchmark() {
             ? "Intervals use Wilson bounds for profile-level proportions and profile-level bootstrap for clustered or paired estimates."
             : "No observations have been executed, so values and intervals are N/A rather than zero."}
         </p>
-        <div className="scroll">
+        <div className="scroll" tabIndex={0}>
           <table aria-label="Benchmark measurements">
             <thead>
               <tr>
@@ -413,7 +413,7 @@ export function Benchmark() {
             </div>
           </div>
         </div>
-        <div className="scroll">
+        <div className="scroll" tabIndex={0}>
           <table aria-label="Condition counts">
             <thead>
               <tr>
@@ -444,7 +444,7 @@ export function Benchmark() {
             </tbody>
           </table>
         </div>
-        <div className="scroll">
+        <div className="scroll" tabIndex={0}>
           <table aria-label="Non-exclusive review flags">
             <thead>
               <tr>
@@ -595,7 +595,7 @@ export function Benchmark() {
           {view.masked_comparison.identical_prompt_pairs} /{" "}
           {view.masked_comparison.profiles}.
         </p>
-        <div className="scroll">
+        <div className="scroll" tabIndex={0}>
           <table aria-label="Repeat instability comparison">
             <thead>
               <tr>
@@ -650,7 +650,7 @@ export function Benchmark() {
         {executed ? (
           <>
             <p>{view.statistics.test_family_note}</p>
-            <div className="scroll">
+            <div className="scroll" tabIndex={0}>
               <table aria-label="Exact McNemar tests">
                 <thead>
                   <tr>
@@ -686,7 +686,7 @@ export function Benchmark() {
                 </tbody>
               </table>
             </div>
-            <div className="scroll">
+            <div className="scroll" tabIndex={0}>
               <table aria-label="Paired Wilcoxon tests">
                 <thead>
                   <tr>
@@ -770,7 +770,7 @@ export function Benchmark() {
         </Panel>
 
         <Panel title="Condition detail">
-          <div className="scroll">
+          <div className="scroll" tabIndex={0}>
             <table aria-label="Condition accuracy and validity">
               <thead>
                 <tr>
@@ -816,7 +816,7 @@ export function Benchmark() {
         title="Historical pilot versus expanded benchmark"
         side={<span className="tag blue">Composition</span>}
       >
-        <div className="scroll">
+        <div className="scroll" tabIndex={0}>
           <table aria-label="Pilot versus benchmark comparison">
             <thead>
               <tr>
@@ -1033,7 +1033,7 @@ function ProfileDetail({ profile }: { profile: BenchmarkProfile }) {
           outputs or latencies exist for this profile.
         </div>
       )}
-      <div className="scroll">
+      <div className="scroll" tabIndex={0}>
         <table aria-label={"Conditions for profile " + profile.id}>
           <thead>
             <tr>

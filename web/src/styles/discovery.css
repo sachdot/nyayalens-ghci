@@ -1,0 +1,167 @@
+/* Failure Discovery. Uses the shared palette, panels, tags and heat cells. */
+.discoveryFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 16px;
+  align-items: end;
+}
+.discoveryPicker select {
+  justify-self: start;
+  width: fit-content;
+}
+.discoveryChoices {
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: 8px 0 0;
+  margin: 0;
+  min-width: 0;
+}
+.discoveryChoices legend {
+  font-weight: 600;
+  padding-right: 10px;
+}
+.discoveryChoices label {
+  flex-wrap: nowrap;
+  min-height: 36px;
+  cursor: pointer;
+}
+.discoverySplit {
+  display: grid;
+  grid-template-columns: minmax(300px, 2fr) minmax(0, 3fr);
+  gap: 28px;
+  align-items: start;
+}
+.discoveryTop {
+  gap: 28px;
+  align-items: start;
+}
+.discoveryTarget {
+  min-width: 0;
+  outline: none;
+  scroll-margin-top: calc(var(--bar) + 12px);
+}
+.promptPair pre {
+  margin-top: 6px;
+}
+.promptPair mark.right {
+  color: var(--mint);
+  background: var(--success);
+}
+.discoveryTree {
+  max-height: 620px;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  padding: 6px 4px;
+}
+.discoveryTree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.discoveryTree ul ul {
+  margin-left: 17px;
+  padding-left: 8px;
+  border-left: 1px solid var(--line);
+}
+.treeRow {
+  display: flex;
+  align-items: center;
+}
+.treeRow > button:first-child,
+.treeLeaf {
+  flex: none;
+  width: 30px;
+}
+.treeRow > button[aria-expanded] {
+  width: 30px;
+  min-height: 40px;
+}
+.treeNode {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  text-align: left;
+  justify-content: flex-start;
+  font-weight: 500;
+  color: var(--text);
+}
+.treeNode small {
+  font-weight: 400;
+  font-size: 12px;
+}
+.treeNode .tag {
+  flex: none;
+}
+.treeNode[aria-current] {
+  background: var(--selected);
+  box-shadow: inset 3px 0 var(--mint);
+}
+.discoveryHeat thead th {
+  white-space: normal;
+  min-width: 104px;
+}
+.discoveryHeat tbody th {
+  min-width: 190px;
+}
+.discoveryFindings,
+.discoveryRepro {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.discoveryFindings li,
+.discoveryRepro li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.discoveryMinimize {
+  align-self: flex-start;
+}
+.minimizerFigures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+.minimizerFigures strong {
+  font: 510 36px/1.1 var(--display);
+}
+.promptPair del {
+  color: var(--coral);
+  background: var(--danger);
+}
+.minimizerSteps {
+  margin: 0;
+  padding: 0 0 0 14px;
+  list-style: none;
+  border-left: 1px solid var(--border);
+  max-height: 720px;
+  overflow: auto;
+}
+.minimizerSteps li {
+  padding: 10px 6px 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.minimizerSteps li.accepted {
+  box-shadow: -3px 0 0 var(--mint);
+  padding-left: 8px;
+}
+@media (max-width: 1100px) {
+  .discoverySplit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .discoveryTree {
+    max-height: 420px;
+  }
+}
+@media (max-width: 760px) {
+  .promptPair,
+  .discoveryTop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .treeNode {
+    flex-wrap: wrap;
+  }
+  .discoveryPicker select {
+    width: 100%;
+  }
+}

@@ -30,8 +30,11 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { staticDemo, useAudit, useRead, useRuns } from "./api/client";
 import { feature, health, origin, short, type Source } from "./api/contracts";
-import { Context, Dialog, Empty, Loading, human } from "./ui/shared";
+import { Context, Dialog, Empty, Loading, human, repairFocus } from "./ui/shared";
 import { groups, Nav } from "./ui/Nav";
+import { Cursor } from "./ui/Cursor";
+import { Toaster } from "./ui/Feedback";
+import { NotFound } from "./ui/NotFound";
 const Dashboard = lazy(() => import("./pages/Dashboard").then((m) => ({ default: m.Dashboard })));
 const Twins = lazy(() => import("./pages/Evidence").then((m) => ({ default: m.Twins })));
 const Investigation = lazy(() => import("./pages/Evidence").then((m) => ({ default: m.Investigation })));
@@ -42,6 +45,8 @@ const Mitigation = lazy(() => import("./pages/Labs").then((m) => ({ default: m.M
 const Reliability = lazy(() => import("./pages/Labs").then((m) => ({ default: m.Reliability })));
 const Arena = lazy(() => import("./pages/Labs").then((m) => ({ default: m.Arena })));
 const Languages = lazy(() => import("./pages/LanguageLab").then((m) => ({ default: m.Languages })));
+const FailureDiscovery = lazy(() => import("./pages/FailureDiscovery").then((m) => ({ default: m.FailureDiscovery })));
+const FailureMinimizer = lazy(() => import("./pages/FailureMinimizer").then((m) => ({ default: m.FailureMinimizer })));
 const TestStudio = lazy(() => import("./pages/TestStudio").then((m) => ({ default: m.TestStudio })));
 const NewAudit = lazy(() => import("./pages/Workspace").then((m) => ({ default: m.NewAudit })));
 const History = lazy(() => import("./pages/Workspace").then((m) => ({ default: m.History })));
@@ -50,7 +55,31 @@ const Settings = lazy(() => import("./pages/Workspace").then((m) => ({ default: 
 const Methodology = lazy(() => import("./pages/Workspace").then((m) => ({ default: m.Methodology })));
 
 
+const Landing = lazy(() => import("./pages/Landing").then((m) => ({ default: m.Landing })));
+
+/** The root shows the introduction. A root link that names evidence still opens the workspace. */
 export default function App() {
+  const { pathname } = useLocation(),
+    [params] = useSearchParams();
+  const intro =
+    pathname === "/" &&
+    !["run", "source", "present", "tour"].some((k) => params.has(k));
+  return (
+    <>
+      {intro ? (
+        <Suspense fallback={<Loading />}>
+          <Landing />
+        </Suspense>
+      ) : (
+        <Workspace />
+      )}
+      <Cursor />
+      <Toaster />
+    </>
+  );
+}
+
+function Workspace() {
   const { pathname } = useLocation(),
     nav = useNavigate(),
     [params] = useSearchParams(),
@@ -316,6 +345,16 @@ export default function App() {
                     <ArrowLeft />
                   </button>
                   {index + 1} / {sequence.length}
+                  <div className="sceneDots" role="group" aria-label="Chapters">
+                    {sequence.map((_, i) => (
+                      <button
+                        key={i}
+                        aria-label={"Go to chapter " + (i + 1)}
+                        aria-current={i === index ? "step" : undefined}
+                        onClick={() => slide(i)}
+                      />
+                    ))}
+                  </div>
                   {presentStart && (
                     <span className="presentTimer" aria-live="off">
                       {String(Math.floor(elapsed / 60)).padStart(2, "0")}
@@ -438,12 +477,22 @@ export default function App() {
                 </>
               )}
             </header>
+            {present && (
+              <div
+                className="sceneBar"
+                aria-hidden="true"
+                style={{ transform: `scaleX(${(index + 1) / sequence.length})` }}
+              />
+            )}
             {drawer && (
               <Dialog title="NyayaLens" close={() => setDrawer(false)} drawer>
                 <Nav mobile close={() => setDrawer(false)} />
               </Dialog>
             )}
-            {data && path !== "dashboard" && !present && (
+            {data &&
+              !["dashboard", "failure-discovery", "failure-minimizer"].includes(path) &&
+              !(path === "repair-lab" && repairFocus(params)) &&
+              !present && (
               <div className="strip">
                 <SlotSummary />
               </div>
@@ -461,9 +510,9 @@ export default function App() {
               <motion.div
                 className="stack"
                 key={path === "audits" ? pathname : pathname + id}
-                initial={{ opacity: 0.85, y: 3 }}
+                initial={{ opacity: 0.35, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: reduce ? 0 : 0.15 }}
+                transition={{ duration: reduce ? 0 : 0.36, ease: [0.22, 0.8, 0.24, 1] }}
               >
                 {present && <Scene index={index} />}
                 <Suspense fallback={<Loading />}>
@@ -483,7 +532,7 @@ export default function App() {
                               Open offline replay
                             </button>
                           </Empty>
-                        ) : data ? (
+                        ) : data || key === "repair-lab" ? (
                           <Page />
                         ) : (
                           absent
@@ -506,15 +555,13 @@ export default function App() {
                   />
                   <Route path="benchmark" element={<Benchmark />} />
                   <Route path="test-studio" element={<TestStudio />} />
+                  <Route path="failure-discovery" element={<FailureDiscovery />} />
+                  <Route path="failure-minimizer" element={<FailureMinimizer />} />
                   <Route path="methodology" element={<Methodology />} />
                   <Route path="settings" element={<Settings />} />
                   <Route
                     path="*"
-                    element={
-                      <Empty title="404 · Page not found">
-                        <Link to={url("/dashboard")}>Return to overview</Link>
-                      </Empty>
-                    }
+                    element={<NotFound />}
                   />
                 </Routes>
                 </Suspense>

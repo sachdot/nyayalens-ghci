@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useQueries } from "@tanstack/react-query";
+import { useMutation, useQueries, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { ArrowRight, MonitorCheck } from "lucide-react";
-import { staticDemo, useRead, get, endpoint } from "../api/client";
+import { staticDemo, useRead, get, endpoint, post } from "../api/client";
 import {
   models,
   progress,
@@ -14,7 +14,9 @@ import {
   date,
   done,
   type Run,
+  run as runSchema,
 } from "../api/contracts";
+import { ConfirmButton, toast } from "../ui/Feedback";
 import {
   useData,
   useWorkspace,
@@ -228,6 +230,18 @@ export function Monitor() {
     );
   const r = src === "api" ? pr.data : data.progress,
     items = src === "api" ? events.data : data.events;
+  const client = useQueryClient();
+  const control = useMutation({
+    mutationFn: (action: string) =>
+      post(base + "/" + action, undefined, runSchema),
+    onSuccess: (_, action) => toast(human(action) + " requested"),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: [base + "/progress"] });
+      void client.invalidateQueries({ queryKey: ["history"] });
+    },
+  });
+  const can = (states: string[]) =>
+    src === "api" && !staticDemo && health?.worker === "running" && !!r && states.includes(r.state);
   if (pr.isLoading) return <Loading />;
   if (!r)
     return (
@@ -242,7 +256,11 @@ export function Monitor() {
       <Heading title="Live Monitor" sub={run.name + " · " + run.model}>
         <Go to="/history">Audit history</Go>
       </Heading>
-      <Panel title={human(r.state)} side={<strong>{r.percentage}%</strong>}>
+      <Panel
+        title={human(r.state)}
+        side={<strong>{r.percentage}%</strong>}
+        className={r.state === "RUNNING" ? "working" : ""}
+      >
         <code>{run.run_id}</code>
         <progress
           value={r.percentage}
@@ -277,13 +295,44 @@ export function Monitor() {
           />
         </div>
         <div className="line">
-          {["Pause", "Resume", "Cancel"].map((t) => (
-            <button disabled key={t}>
-              {t}
-            </button>
-          ))}
-          <small>Read-only · Use the local API for execution controls.</small>
+          <button
+            disabled={!can(["QUEUED", "RUNNING"]) || control.isPending}
+            onClick={() => control.mutate("pause")}
+          >
+            Pause
+          </button>
+          <button
+            disabled={!can(["PAUSED", "INTERRUPTED"]) || control.isPending}
+            onClick={() => control.mutate("resume")}
+          >
+            Resume
+          </button>
+          <ConfirmButton
+            disabled={
+              !can(["CREATED", "QUEUED", "RUNNING", "PAUSING", "PAUSED", "INTERRUPTED"]) ||
+              control.isPending
+            }
+            question="Cancel the remaining requests? Recorded responses are kept, but this audit cannot be resumed."
+            confirm="Cancel audit"
+            onConfirm={() => control.mutate("cancel")}
+          >
+            Cancel
+          </ConfirmButton>
+          <small>
+            {src !== "api" || staticDemo
+              ? "Read-only archive. Controls need the local API."
+              : health?.worker !== "running"
+                ? "The execution worker is off, so controls are unavailable."
+                : done(r.state)
+                  ? "This audit has finished. Controls apply to queued or running audits."
+                  : "Changes apply after the current request finishes."}
+          </small>
         </div>
+        {control.error && (
+          <p role="alert" className="red">
+            {control.error.message}
+          </p>
+        )}
       </Panel>
       <Panel title="Event timeline" side={<small>Newest first</small>}>
         {events.isLoading && <Loading />}
@@ -540,7 +589,13 @@ export function NewAudit() {
             Synthetic inputs stay on this device. Time estimates use the
             selected matching model’s average request time.
           </p>
-          <button disabled>Start audit · Phase 07</button>
+          <small>
+            This screen checks a configuration and does not start an audit.
+            Audits are submitted through the local API.
+          </small>
+          <Go className="textlink" to="/history">
+            View recorded audits
+          </Go>
         </Panel>
       </div>
     </>

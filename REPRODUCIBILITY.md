@@ -50,6 +50,18 @@ Open http://127.0.0.1:5173/dashboard
 # Python — arena
 .venv\Scripts\python -B -m unittest tests.test_arena -v
 
+# Python — failure discovery
+.venv\Scripts\python -B -m unittest tests.test_discovery -v
+
+# Python — automated repair
+.venv\Scripts\python -B -m unittest tests.test_repair_engine -v
+
+# Python — failure minimizer
+.venv\Scripts\python -B -m unittest tests.test_minimizer -v
+
+# Browser — failure discovery and minimizer (Edge, temporary database, scripted test double)
+cd web && npx playwright test -c playwright.discovery.config.ts
+
 # Python — all (requires runs/ data)
 .venv\Scripts\python -B -m unittest discover -s tests
 

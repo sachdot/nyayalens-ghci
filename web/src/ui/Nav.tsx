@@ -1,6 +1,7 @@
 import { staticDemo } from "../api/client";
 import { useState, useEffect, type ReactNode } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { motion } from "motion/react";
 import {
   ChevronDown,
   LayoutDashboard,
@@ -9,6 +10,8 @@ import {
   History,
   UsersRound,
   ScanSearch,
+  Radar,
+  Shrink,
   Scale,
   Languages,
   ShieldCheck,
@@ -39,6 +42,8 @@ export const groups: [string, [string, string, LucideIcon][]][] = [
     [
       ["twins", "Twin Explorer", UsersRound],
       ["failures", "Failure Explorer", ScanSearch],
+      ["failure-discovery", "Failure Discovery", Radar],
+      ["failure-minimizer", "Failure Minimizer", Shrink],
       ["fairness", "Fairness Lab", Scale],
       ["languages", "Language Lab", Languages],
       ["reliability", "Reliability Lab", ShieldCheck],
@@ -81,8 +86,10 @@ export function Nav({
     <aside>
       {!mobile && (
         <div className="brand">
-          <img src="/favicon.svg" alt="" />
-          <b>NyayaLens</b>
+          <Link to="/" aria-label="NyayaLens home">
+            <img src="/favicon.svg" alt="" />
+            <b>NyayaLens</b>
+          </Link>
           <button
             className="quiet"
             aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
@@ -120,6 +127,16 @@ export function Nav({
                     : ""
                 }
               >
+                {(pathname === "/" + path ||
+                  pathname.startsWith("/" + path + "/") ||
+                  (path === "twins" && pathname.startsWith("/investigation"))) && (
+                  <motion.i
+                    className="navIndicator"
+                    layoutId={mobile ? "navDrawer" : "navRail"}
+                    transition={{ type: "spring", stiffness: 420, damping: 38 }}
+                    aria-hidden="true"
+                  />
+                )}
                 <Icon />
                 <span>{title}</span>
               </NavLink>
@@ -157,7 +174,7 @@ export function Nav({
               : health
                 ? "API v" + health.version
                 : "API disconnected"}{" "}
-            · Read only
+            · {health?.worker === "running" ? "Local execution" : "Read only"}
           </small>
         </div>
       </div>

@@ -4,7 +4,13 @@ Phase 04 uses the storage package at the project root. The CLI operates offline.
 
 ## Connections and schema
 
-storage.database.connect opens a connection with foreign keys enabled, a five-second lock wait, WAL journaling and FULL synchronization. Each caller owns its connection. BEGIN IMMEDIATE serializes modifications. Sequential migration scripts run inside a transaction using PRAGMA user_version. A future schema is rejected. Version 001 defines the tables, transitions and event triggers. Version 002 adds a unique checkpoint index and guards for initial state and observation insertion. New migrations need a numbered SQL file and a VERSION increment.
+storage.database.connect opens a connection with foreign keys enabled, a five-second lock wait, WAL journaling and FULL synchronization. Each caller owns its connection. BEGIN IMMEDIATE serializes modifications. Sequential migration scripts run inside a transaction using PRAGMA user_version. A future schema is rejected. Version 001 defines the tables, transitions and event triggers. Version 002 adds a unique checkpoint index and guards for initial state and observation insertion. Version 003 adds discovery_runs, discovery_nodes and discovery_observations for exploratory evidence and changes no existing table. Earlier releases reject a version 003 database, so copy the file before upgrading if you need to go back. New migrations need a numbered SQL file and a VERSION increment.
+
+Discovery tables are separate so that no benchmark or pilot query can include exploratory evidence. Triggers make nodes and observations append-only, keep run configuration immutable, enforce the lifecycle and reject observations beyond max_requests. Findings are derived from observations on read and are not stored.
+
+Version 004 adds minimizations and minimization_observations for the Failure Minimizer and its mitigation retests. It changes no existing table. Each minimization stores a frozen snapshot of the failing sentences, and its history is replayed from the stored responses, so there is no separate history table. Observations are append-only and limited by max_requests.
+
+Version 005 adds repairs, repair_observations and repair_decisions for automated repair. It changes no existing table. Model responses are stored as received and are append-only. External corrections are derived when read. The configuration in use is an append-only apply and revert log.
 
 The design extends pilot/schema.sql. An observation is the durable checkpoint. Pending work is computed from requests without observations. This avoids maintaining a second counter that can drift.
 

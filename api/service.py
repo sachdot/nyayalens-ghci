@@ -11,6 +11,8 @@ from evaluation.ollama_client import request as ollama, Failure
 from storage.database import connect, change, create, digest, transaction, get
 from storage.evidence import analyze_run
 from storage.worker import recover, run_next
+from discovery import minimize_store, store as discovery_store
+from repairlab import engine_store as repair_store
 
 LOG = logging.getLogger("uvicorn.error")
 ACTIVE = ("RUNNING","PAUSING","CANCELLING")
@@ -96,6 +98,7 @@ class Engine:
             if not self.enabled:
                 return
             recover(db)
+            discovery_store.recover(db)
             with transaction(db):
                 for row in db.execute("SELECT id FROM runs WHERE state='QUEUED' AND (origin='local' OR ?=0)", (self.testing,)).fetchall():
                     change(db,row[0],"PAUSED")
@@ -113,10 +116,12 @@ class Engine:
                 try:
                     head = db.execute("""SELECT origin FROM queue JOIN runs ON id=run_id
                                          ORDER BY ticket LIMIT 1""").fetchone()
-                    if not head:
-                        continue
-                    local = head[0]=="local"
-                    if local == self.testing:
+                    local = bool(head) and head[0]=="local"
+                    if not head or local == self.testing:
+                        # Discovery runs between audits on this thread, never beside one.
+                        for table,runner in (("discovery_runs",discovery_store),("minimizations",minimize_store),("repairs",repair_store)):
+                            if db.execute(f"SELECT 1 FROM {table} WHERE state='QUEUED'").fetchone():
+                                runner.run_next(db,self.mock,stopping=self.stop.is_set)
                         continue
                     uid = run_next(db,None if local else self.mock,allow_local=local,
                                    stopping=self.stop.is_set)

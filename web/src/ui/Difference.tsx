@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { Link } from "react-router-dom";
 import { Maximize2 } from "lucide-react";
 import { slot, describe, type Case } from "../api/contracts";
-import { CopyButton, Dialog, Panel } from "./shared";
+import { Context, CopyButton, Dialog, Panel } from "./shared";
+import { EvidenceLens } from "./EvidenceLens";
 
 // Compare whole words, punctuation and whitespace independently. Keep source order.
 export function changes(left: string, right: string) {
@@ -37,6 +39,7 @@ export function changes(left: string, right: string) {
 }
 const modes = ["Twin B", "Exact repeat", "Masked A", "Reference vs observed"];
 export function Difference({ c, initial = 0 }: { c: Case; initial?: number }) {
+  const workspace = useContext(Context);
   const [i, set] = useState(initial),
     [unified, toggle] = useState(false),
     [wide, expand] = useState(false);
@@ -95,6 +98,21 @@ export function Difference({ c, initial = 0 }: { c: Case; initial?: number }) {
                 </strong>
               )}
           </p>
+          <EvidenceLens
+            key={i}
+            evidence={
+              workspace && (
+                <Link
+                  className="textlink"
+                  to={workspace.url(
+                    "/twins/" + workspace.id + "/" + c.case_id + "?tab=Validated+JSON",
+                  )}
+                >
+                  Inspect the responses
+                </Link>
+              )
+            }
+          >
           <div className="two">
             {["left", "right"].map((side, n) => (
               <div key={side}>
@@ -118,6 +136,7 @@ export function Difference({ c, initial = 0 }: { c: Case; initial?: number }) {
               </div>
             ))}
           </div>
+          </EvidenceLens>
           {unified && (
             <pre>
               {chunks.map((v, k) =>

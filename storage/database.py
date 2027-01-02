@@ -11,7 +11,7 @@ from evaluation.response_validator import validate
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT = ROOT / "nyayalens.sqlite3"
-VERSION = 2
+VERSION = 5
 
 
 def encode(obj):

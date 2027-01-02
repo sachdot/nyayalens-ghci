@@ -74,7 +74,7 @@ test("explicit sources and a keyboard-driven review without submission", async (
   await expect(page.getByLabel("Audit name")).toHaveValue("Read only preview");
 });
 test("desktop measured investigation and export", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/dashboard");
   await expect(
     page.getByRole("heading", { name: "Evaluation Overview" }),
   ).toBeVisible({ timeout: 25000 });

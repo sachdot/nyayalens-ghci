@@ -1,5 +1,8 @@
 import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { useInRouterContext, useSearchParams } from "react-router-dom";
+import { RepairEngine } from "../ui/RepairEngine";
+import { repairFocus } from "../ui/shared";
 import {
   repairlab as defaultView,
   type Confirmation,
@@ -76,13 +79,13 @@ function DiffText({
         if (chunk.side === "both") return <span key={index}>{chunk.text}</span>;
         if (side === "left" && chunk.side === "left")
           return (
-            <del key={index} className="diffDel" aria-label="Removed text">
+            <del key={index} className="diffDel">
               {chunk.text}
             </del>
           );
         if (side === "right" && chunk.side === "right")
           return (
-            <ins key={index} className="diffIns" aria-label="Added text">
+            <ins key={index} className="diffIns">
               {chunk.text}
             </ins>
           );
@@ -122,7 +125,7 @@ function RetestMetrics({ retest }: { retest: Retest }) {
   const latency = metrics.latency_overhead;
   return (
     <>
-      <div className="scroll">
+      <div className="scroll" tabIndex={0}>
         <table aria-label={`${MODE_LABELS[retest.mode] ?? retest.mode} before and after measurements`}>
           <thead>
             <tr>
@@ -229,7 +232,7 @@ function ExclusionList({ retest }: { retest: Retest }) {
         ]}
       />
       {excluded.length > 0 ? (
-        <div className="scroll">
+        <div className="scroll" tabIndex={0}>
           <table aria-label="Excluded paired cases">
             <thead>
               <tr>
@@ -707,9 +710,11 @@ function downloadEvidence(
 function RepairLabContent({
   view,
   params,
+  intro,
 }: {
   view: RepairLabView;
   params: URLSearchParams;
+  intro?: ReactNode;
 }) {
   const firstFailure = view.failures[0];
   const linkedFailure = view.failures.find((f) => f.id === params.get("case")) ?? firstFailure;
@@ -811,6 +816,7 @@ function RepairLabContent({
       >
         <span className="tag blue">Failure → evidence → intervention → retest → outcome</span>
       </Heading>
+      {intro}
 
       <ol className="repairFlow" aria-label="Repair Lab workflow">
         {view.workflow.map((step) => (
@@ -953,7 +959,6 @@ function RepairLabContent({
                   key={key}
                   role="tab"
                   aria-selected={mode === key}
-                  aria-pressed={mode === key}
                   onClick={() => setMode(key)}
                 >
                   {MODE_LABELS[key]}
@@ -1061,7 +1066,19 @@ function RepairLabContent({
 
 function RouterRepairLab({ view }: { view: RepairLabView }) {
   const [params] = useSearchParams();
-  return <RepairLabContent view={view} params={params} />;
+  if (repairFocus(params))
+    return (
+      <>
+        <Heading
+          title="Repair Lab"
+          sub="Try repairs against a matched baseline and check what else they change."
+        />
+        <RepairEngine />
+      </>
+    );
+  return (
+    <RepairLabContent view={view} params={params} intro={<RepairEngine />} />
+  );
 }
 
 export function RepairLab({ view = defaultView }: { view?: RepairLabView }) {

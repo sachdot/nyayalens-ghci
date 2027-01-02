@@ -13,6 +13,9 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from storage.database import DEFAULT
+from .discovery_routes import router as discovery_router
+from .minimizer_routes import router as minimizer_router
+from .repair_routes import router as repair_router
 from .routes import router
 from .schemas import Error
 from .service import Engine, LOG
@@ -87,9 +90,10 @@ def create_app(path=None,*,testing=False,worker=True,timeout=180,mock=None,disco
     async def conflict(request,exc):
         return problem(request,409,"Incompatible state or configuration")
 
-    app.include_router(router,responses={s:{"model":Error,"description":label} for s,label in
-        [(404,"Unknown resource"),(409,"State conflict"),(422,"Invalid input"),
-         (503,"Required service unavailable"),(500,"Unexpected error")]})
+    for routes in (router,discovery_router,minimizer_router,repair_router):
+        app.include_router(routes,responses={s:{"model":Error,"description":label} for s,label in
+            [(404,"Unknown resource"),(409,"State conflict"),(422,"Invalid input"),
+             (503,"Required service unavailable"),(500,"Unexpected error")]})
     return app
 
 

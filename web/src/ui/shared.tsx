@@ -10,6 +10,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Check, Copy, X, Inbox, AlertTriangle, Info } from "lucide-react";
 import type { Data, Run, Source, Metric, health } from "../api/contracts";
 import { display, count } from "../api/contracts";
+import { toast } from "./Feedback";
 import type { z } from "zod";
 
 export interface Workspace {
@@ -113,10 +114,18 @@ export function Empty({
   children?: ReactNode;
   error?: boolean;
 }) {
+  // The browser's own network message says nothing useful to a reader.
+  const offline = error && /failed to fetch|networkerror|load failed/i.test(title);
   return (
     <section className="panel empty" role={error ? "alert" : "status"}>
       {error ? <AlertTriangle className="amber" /> : <Inbox className="blue" />}
-      <h2>{title}</h2>
+      <h2>{offline ? "Local API unavailable" : title}</h2>
+      {offline && (
+        <p>
+          This page reads from the local API. Start the backend and reload.
+          Archived replay evidence stays available on the overview.
+        </p>
+      )}
       {children}
     </section>
   );
@@ -139,6 +148,7 @@ export function CopyButton({ text }: { text: string }) {
         try {
           await navigator.clipboard.writeText(text);
           set("Copied");
+          toast("Copied to clipboard");
         } catch {
           set("Copy unavailable");
         }
@@ -205,6 +215,9 @@ export function Tip({ text }: { text: string }) {
     </span>
   );
 }
+/** Repair Lab gives the whole page to a failure or evaluation named in the address. */
+export const repairFocus = (p: URLSearchParams) =>
+  ["fix", "minimization", "discovery", "audit"].some((k) => p.get(k));
 export function Warning() {
   return (
     <div className="notice">
